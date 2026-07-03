@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}AVA — Character Creation{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=8">
+<meta name="csrf" content="{{ csrf_token }}">
+<meta name="save-char-url" content="{% url 'training:api_save_character' %}">
+<meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
+<meta name="select-url" content="{% url 'training:character_select' %}">
+<meta name="avaturn-session-url" content="{% url 'training:api_avaturn_session' %}">
+<meta name="existing-avatar" content="{{ existing_avatar_url|default:'' }}">
+{% endblock %}
+
+{% block content %}
+<div class="cc-wrap">
+  <div class="cc-header">
+    <h1 class="orbitron">CHARACTER CREATION</h1>
+    <p class="orbitron">NEURAL IDENTITY PROTOCOL</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="prog-dot active" id="pd1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-dot" id="pd3"></div>
+    <div class="prog-dot" id="pd4"></div>
+  </div>
+
+  <!-- ══════ STEP 1 — SELECT AVATAR ══════ -->
+  <div class="step active" id="step-1">
+    <div class="step-label orbitron">STEP 01 / SELECT AVATAR</div>
+    <div class="avatar-card">
+      <div class="avatar-placeholder" id="s1-placeholder">
+        <div class="ph-icon">◉</div>
+        <p class="orbitron">NO AVATAR SELECTED</p>
+        <p class="orbitron" style="font-size:.4rem;opacity:.4;">CHOOSE A MODEL BELOW</p>
+      </div>
+      <model-viewer id="s1-preview" src="" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral" exposure="1" style="width:100%;height:340px;display:none;" alt="Avatar Preview"></model-viewer>
+      <div class="generated-badge orbitron" id="s1-badge" style="display:none;">◉ 3D MODEL</div>
+    </div>
+
+    <div class="section-label orbitron" id="s1-action-label">GENERATE YOUR AVATAR</div>
+    <div id="avaturn-container" style="display:none; width:100%; height:450px; border-radius:12px; overflow:hidden; border:1px solid var(--cyan); margin-top:10px; margin-bottom:14px; position:relative; background-image:url('/static/img/hallway_bg.png'); background-size:cover; background-position:center;">
+      <iframe id="avaturn-iframe" src="" allow="camera *; microphone *; clipboard-write" style="width:100%; height:100%; border:none; display:block;"></iframe>
+      <!-- HUD Masking Overlays to hide Avaturn branding -->
+      <div style="position:absolute; bottom:0; left:0; width:100px; height:45px; background:linear-gradient(to top right, #000 40%, transparent); pointer-events:none; z-index:10;"></div>
+      <div style="position:absolute; bottom:0; right:0; padding:10px 15px; background:#050608; border-top-left-radius:12px; border-left:1px solid var(--cyan); border-top:1px solid var(--cyan); pointer-events:none; z-index:10; display:flex; align-items:center; justify-content:center;">
+        <!-- Empty HUD corner to mask the Avaturn watermark without using unknown logos -->
+      </div>
+    </div>
+
+    <button class="btn btn-primary orbitron" id="btn-initiate-scan">◉ INITIATE NEURAL SCAN</button>
+    <button class="btn btn-outline orbitron" id="btn-step1-next" disabled style="display:none;">CONFIRM & CONTINUE →</button>
+  </div>
+
+  <!-- ══════ STEP 2 — 3D PREVIEW ══════ -->
+  <div class="step" id="step-2">
+    <div class="step-label orbitron">STEP 02 / 3D PREVIEW</div>
+    <div class="avatar-card">
+      <model-viewer id="avatar-viewer-s2" camera-controls auto-rotate shadow-intensity="1.5" environment-image="neutral" exposure="1.1" style="width:100%;height:380px;" alt="3D Avatar"></model-viewer>
+      <div class="generated-badge orbitron pulse">◉ LIVE 3D</div>
+    </div>
+    <div class="info-row">
+      <span class="lbl orbitron">DESIGNATION</span>
+      <span class="val orbitron" id="s2-name">—</span>
+    </div>
+    <div class="step-btns">
+      <button class="btn btn-ghost orbitron" id="btn-step2-back">← BACK</button>
+      <button class="btn btn-outline orbitron" id="btn-step2-next">SET ATTRIBUTES →</button>
+    </div>
+  </div>
+
+  <!-- ══════ STEP 3 — TRAITS ══════ -->
+  <div class="step" id="step-3">
+    <div class="step-label orbitron">STEP 03 / ATTRIBUTE ALLOCATION</div>
+    <div class="avatar-card" style="border-radius:12px;">
+      <model-viewer id="avatar-viewer-s3" auto-rotate environment-image="neutral" style="width:100%;height:140px;" alt="Avatar"></model-viewer>
+    </div>
+    <div class="points-box">
+      <div class="points-label orbitron">NEURAL POINTS REMAINING</div>
+      <div class="points-num orbitron" id="pts-display">90</div>
+      <div class="points-warn orbitron" id="pts-warn"></div>
+    </div>
+
+    <div id="traits-container" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;padding:4px 2px;"></div>
+    
+    <div class="name-wrap" style="margin-top:14px; margin-bottom:14px; background:rgba(0,243,255,.08); border-color:var(--cyan);">
+      <label class="orbitron" style="font-size:0.5rem;">CHARACTER DESIGNATION (NAME)</label>
+      <input type="text" id="charName" placeholder="Type name here..." maxlength="30" style="font-size:0.9rem;">
+    </div>
+
+    <div class="step-btns">
+      <button class="btn btn-ghost orbitron" id="btn-step3-back">← BACK</button>
+      <button class="btn btn-outline orbitron" id="btn-step3-next">FINALIZE →</button>
+    </div>
+  </div>
+
+  <!-- ══════ STEP 4 — CONFIRM ══════ -->
+  <div class="step" id="step-4">
+    <div class="step-label orbitron">STEP 04 / INITIALIZATION</div>
+    <div class="avatar-card">
+      <model-viewer id="avatar-viewer-s4" camera-controls auto-rotate shadow-intensity="1.5" environment-image="neutral" exposure="1.1" style="width:100%;height:380px;" alt="Final Avatar"></model-viewer>
+      <div class="generated-badge orbitron">TACTICAL PREVIEW</div>
+    </div>
+    <div class="info-row"><span class="lbl orbitron">DESIGNATION</span><span class="val orbitron" id="s4-name">—</span></div>
+    <div class="stats-grid" id="final-stats"></div>
+    <div class="lock-warning">
+      <p class="orbitron">⚠ ATTRIBUTES ARE PERMANENT AFTER INITIALIZATION<br>FUTURE UPGRADES VIA TRAINING SYSTEM ONLY</p>
+    </div>
+    <button class="btn btn-ghost orbitron" id="btn-step4-back">← BACK</button>
+    <button class="btn btn-primary orbitron" id="btn-confirm" style="font-size:.65rem;">◉ CONFIRM & INITIALIZE CHARACTER</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/character_create.js' %}?v=8"></script>
+{% endblock %}

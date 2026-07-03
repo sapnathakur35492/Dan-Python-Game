@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Leaderboard | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="lb-wrap">
+  <div class="lb-header">
+    <h1 class="orbitron">GLOBAL RANKINGS</h1>
+    <div class="user-rank-status">
+      YOUR RANK: <span class="accent-text">#{{ profile.get_rank }}</span> |
+      UNIT: <span class="accent-text">{{ profile.unit_name|default:"GUEST" }}</span>
+    </div>
+  </div>
+
+  <div class="glass-card lb-container">
+    <table class="lb-table">
+      <thead>
+        <tr style="text-align: left; opacity: 0.6; font-size: 0.72rem; font-family: 'Orbitron';">
+          <th style="padding: 6px 15px;">RANK</th>
+          <th style="padding: 6px 15px;">OPERATOR</th>
+          <th style="padding: 6px 15px;">LEVEL</th>
+          <th style="padding: 6px 15px;">SCORE</th>
+          <th style="padding: 6px 15px;">UNIT</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for player in top_players %}
+        <tr class="lb-row {% if player.user == user %}user-row{% endif %}">
+          <td class="lb-cell orbitron"
+            style="{% if player.get_rank == '01' %}color: gold; font-weight: bold;{% elif player.get_rank == '02' %}color: silver;{% elif player.get_rank == '03' %}color: #cd7f32;{% endif %}">
+            #{{ player.get_rank }}</td>
+          <td class="lb-cell">
+            <div class="operator-info">
+              <span class="glow-text">{{ player.user.username|upper }}</span>
+              {% if player.user == user %}<span class="badge">YOU</span>{% endif %}
+            </div>
+          </td>
+          <td class="lb-cell orbitron">LVL {{ player.level }}</td>
+          <td class="lb-cell accent-cyan-text">{{ player.exp }}</td>
+          <td class="lb-cell">{{ player.unit_name }}</td>
+        </tr>
+        {% endfor %}
+
+        {% if not user_in_top %}
+        <tr class="lb-row separator-row" style="opacity: 0.4;">
+          <td class="lb-cell" colspan="5" style="text-align: center; padding: 4px 0; letter-spacing: 4px; color: var(--accent-cyan);">•••••••••</td>
+        </tr>
+        <tr class="lb-row user-row">
+          <td class="lb-cell orbitron">#{{ profile.get_rank }}</td>
+          <td class="lb-cell">
+            <div class="operator-info">
+              <span class="glow-text">{{ user.username|upper }}</span>
+              <span class="badge">YOU</span>
+            </div>
+          </td>
+          <td class="lb-cell orbitron">LVL {{ profile.level|default:"1" }}</td>
+          <td class="lb-cell accent-cyan-text">{{ profile.exp|default:"0" }}</td>
+          <td class="lb-cell">{{ profile.unit_name|default:"AVA-01 PRIME" }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .lb-table {
+    border-spacing: 0 4px !important;
+  }
+
+  .lb-cell {
+    padding: 7px 15px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .lb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+  }
+
+  .user-rank-status {
+    font-family: 'Orbitron';
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .accent-text {
+    color: var(--accent-cyan);
+  }
+
+  .accent-cyan-text {
+    color: var(--accent-cyan);
+    font-family: 'Orbitron';
+    font-weight: bold;
+  }
+
+  .operator-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-online {
+    color: var(--success);
+    font-size: 0.6rem;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 0.4;
+      transform: scale(0.8);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    100% {
+      opacity: 0.4;
+      transform: scale(0.8);
+    }
+  }
+
+  .user-row {
+    background: rgba(0, 243, 255, 0.05) !important;
+    border-left: 2px solid var(--accent-cyan);
+  }
+
+  .badge {
+    background: var(--accent-cyan);
+    color: #000;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    font-weight: bold;
+    font-family: 'Orbitron';
+  }
+
+  .lb-container {
+    padding: 8px;
+  }
+</style>
+{% endblock %}

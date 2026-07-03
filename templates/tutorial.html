@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AVA Training App — Tutorial{% endblock %}
+
+{% block back_link %}
+{% endblock %}
+
+{% block content %}
+<div class="tutorial-container">
+    <div class="page-header-nav">
+        <a href="{% url 'training:home' %}" class="back-link">
+            <div class="back-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </div>
+            <span>BACK</span>
+        </a>
+    </div>
+
+    <div class="tutorial-content">
+        <h1 class="orbitron">Tutorial - Teach to play</h1>
+
+        <div class="tutorial-media glass-card">
+            <img src="{% static 'img/character-ref-full.png' %}" alt="Training Character"
+                onerror="this.src='https://via.placeholder.com/450x450/000000/00FCFF?text=TUTORIAL+CHARACTER'">
+        </div>
+
+        <p class="tutorial-subtitle orbitron cyan-text">
+            ARENA ROOM BUILD REFERANCE<br>(for ue5 dev)
+        </p>
+
+        <div class="tutorial-actions">
+            <a href="{% url 'training:arena' %}" class="btn-cyan-action orbitron" style="animation-delay: 0.2s;">Start
+                Tutorial</a>
+            <a href="{% url 'training:arena_map' %}" class="btn-cyan-action orbitron"
+                style="animation-delay: 0.4s;">Link to health training</a>
+            <a href="{% url 'training:home' %}" class="btn-cyan-action orbitron" style="animation-delay: 0.6s;">Back to
+                main menu page</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tutorial-container {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #000;
+        border-radius: 40px;
+        min-height: 850px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tutorial-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .tutorial-content h1 {
+        font-size: 1.3rem;
+        color: #fff;
+        margin-top: 10px;
+    }
+
+    .tutorial-media {
+        width: 100%;
+        border-radius: 4px;
+        overflow: hidden;
+        aspect-ratio: 1/1;
+        background: #050505;
+    }
+
+    .tutorial-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .tutorial-subtitle {
+        font-size: 0.8rem;
+        line-height: 1.4;
+        text-align: left;
+        align-self: flex-start;
+    }
+
+    .tutorial-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        margin-top: 20px;
+        padding-bottom: 40px;
+    }
+
+    .btn-cyan-action {
+        display: block;
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        text-decoration: none;
+        padding: 12px 0;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-cyan-action:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+    }
+
+    .page-header-nav {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+
+    .back-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-family: 'Orbitron';
+        font-weight: 700;
+    }
+
+    .back-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

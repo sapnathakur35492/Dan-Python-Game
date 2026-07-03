@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Settings | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="settings-wrap">
+  {% csrf_token %}
+  <div class="page-header-nav">
+    <a href="{% url 'training:home' %}" class="back-link">
+      <div class="back-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </div>
+      <span>BACK</span>
+    </a>
+  </div>
+
+  <div class="settings-title-card">
+    <h1 class="orbitron">Setting</h1>
+  </div>
+
+  <div class="settings-sections">
+    <!-- Audio Section -->
+    <div class="settings-section">
+      <div class="section-badge">Audio</div>
+      <div class="controls-list">
+        <div class="control-row">
+          <span class="control-label">Master Volume</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="80" class="cyan-slider">
+            <span class="slider-max">80</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Music Volume</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="14" class="cyan-slider">
+            <span class="slider-max">14</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Voice Volume</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="25" class="cyan-slider">
+            <span class="slider-max">25</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Ambient Volume</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="23" class="cyan-slider">
+            <span class="slider-max">23</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="settings-section">
+      <div class="section-badge">Controls</div>
+      <div class="controls-list">
+        <div class="control-row">
+          <span class="control-label">Camera Sensitivity</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="80" class="cyan-slider">
+            <span class="slider-max">80</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Y-axis</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="45" class="cyan-slider">
+            <span class="slider-max">45</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Subtitles</span>
+          <div class="toggle-group">
+            <label class="radio-item">
+              <span>Yes</span>
+              <input type="radio" name="subtitles" value="yes" checked>
+              <span class="radio-box"></span>
+            </label>
+            <label class="radio-item">
+              <span>No</span>
+              <input type="radio" name="subtitles" value="no">
+              <span class="radio-box"></span>
+            </label>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="control-label">Brightness</span>
+          <div class="slider-group">
+            <span class="slider-min">0</span>
+            <input type="range" min="0" max="100" value="37" class="cyan-slider">
+            <span class="slider-max">37</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div class="settings-section">
+      <div class="section-badge">Profile</div>
+      <div class="controls-list">
+        <div class="control-row">
+          <span class="control-label">Username (Read-Only)</span>
+          <input type="text" value="{{ user.username }}" class="cyber-input-lg" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 243, 255, 0.15); color: #8892a4; cursor: not-allowed; font-size: 0.9rem;" readonly>
+        </div>
+        <div class="control-row">
+          <span class="control-label">First Name</span>
+          <input type="text" id="profile_first_name" value="{{ user.first_name }}" class="cyber-input-lg" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 243, 255, 0.15); color: #fff; font-size: 0.9rem;">
+        </div>
+        <div class="control-row">
+          <span class="control-label">Last Name</span>
+          <input type="text" id="profile_last_name" value="{{ user.last_name }}" class="cyber-input-lg" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 243, 255, 0.15); color: #fff; font-size: 0.9rem;">
+        </div>
+        <div class="control-row">
+          <span class="control-label">Email Address</span>
+          <input type="email" id="profile_email" value="{{ user.email }}" class="cyber-input-lg" style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 243, 255, 0.15); color: #fff; font-size: 0.9rem;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-footer">
+    <button class="btn-save orbitron">Save</button>
+  </div>
+</div>
+
+<style>
+  .settings-wrap {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #000;
+    border-radius: 40px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    min-height: 850px;
+  }
+
+  .page-header-nav {
+    margin-bottom: 20px;
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .back-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-title-card {
+    border: 2px solid var(--accent-cyan);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .settings-title-card h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: var(--accent-cyan);
+    text-shadow: 0 0 10px var(--accent-cyan-glow);
+  }
+
+  .settings-section {
+    margin-bottom: 40px;
+  }
+
+  .section-badge {
+    background: linear-gradient(135deg, var(--accent-cyan), #00a8b5);
+    color: #000;
+    display: inline-block;
+    padding: 8px 35px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 0 20px var(--accent-cyan-glow);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-badge::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transform: rotate(30deg);
+    animation: shine 4s infinite;
+  }
+
+  @keyframes shine {
+    0% {
+      left: -100%;
+    }
+
+    20% {
+      left: 100%;
+    }
+
+    100% {
+      left: 100%;
+    }
+  }
+
+  .controls-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .control-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-family: 'Orbitron', sans-serif;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .cyan-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    background: #1a1a1a;
+    border-radius: 4px;
+    outline: none;
+  }
+
+  .cyan-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 12px;
+    background: #fff;
+    border: 2px solid var(--accent-cyan);
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent-cyan-glow);
+  }
+
+  .cyan-slider::-moz-range-thumb {
+    width: 24px;
+    height: 12px;
+    background: #fff;
+    border: 2px solid var(--accent-cyan);
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--accent-cyan-glow);
+  }
+
+  /* Progress simulation within slider */
+  .cyan-slider {
+    background: linear-gradient(to right, var(--accent-cyan) 0%, var(--accent-cyan) var(--val, 50%), #1a1a1a var(--val, 50%), #1a1a1a 100%);
+  }
+
+  .toggle-group {
+    display: flex;
+    gap: 30px;
+  }
+
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .radio-item input {
+    display: none;
+  }
+
+  .radio-box {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #fff;
+    border-radius: 2px;
+    position: relative;
+    background: #000;
+  }
+
+  .radio-item input:checked+.radio-box::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: var(--accent-cyan);
+    box-shadow: 0 0 8px var(--accent-cyan);
+  }
+
+  .settings-footer {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .btn-save {
+    background: #000;
+    color: #fff;
+    border: 2px solid #00f3ff;
+    padding: 12px 80px;
+    border-radius: 25px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn-save:hover {
+    background: rgba(0, 243, 255, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.4);
+  }
+</style>
+
+<script>
+  // Dynamic slider background and label update
+  document.querySelectorAll('.cyan-slider').forEach(slider => {
+    const update = () => {
+      const val = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+      slider.style.setProperty('--val', val + '%');
+
+      // Update the max span to show current value
+      const maxSpan = slider.parentElement.querySelector('.slider-max');
+      if (maxSpan) maxSpan.innerText = slider.value;
+
+      // Visual feedback: brief glow on the label
+      const label = slider.closest('.control-row').querySelector('.control-label');
+      label.style.textShadow = `0 0 ${slider.value / 5}px var(--accent-cyan)`;
+    };
+    slider.addEventListener('input', update);
+    update();
+  });
+
+  // Save logic
+  document.querySelector('.btn-save').addEventListener('click', () => {
+    const btn = document.querySelector('.btn-save');
+    const originalText = btn.innerText;
+    btn.innerText = "SAVING...";
+    btn.style.opacity = "0.7";
+
+    const firstName = document.getElementById('profile_first_name')?.value || '';
+    const lastName = document.getElementById('profile_last_name')?.value || '';
+    const email = document.getElementById('profile_email')?.value || '';
+    const csrfToken = document.querySelector('input[name=csrfmiddlewaretoken]')?.value || '';
+
+    const formData = new FormData();
+    formData.append('first_name', firstName);
+    formData.append('last_name', lastName);
+    formData.append('email', email);
+    formData.append('csrfmiddlewaretoken', csrfToken);
+
+    fetch("{% url 'training:settings' %}", {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'success') {
+        btn.innerText = "CONFIG SAVED!";
+        btn.style.background = "#fff";
+        btn.style.boxShadow = "0 0 30px #fff";
+      } else {
+        btn.innerText = "ERROR SAVING";
+        btn.style.background = "#ff4b4b";
+        btn.style.boxShadow = "0 0 30px #ff4b4b";
+      }
+      setTimeout(() => {
+        btn.innerText = originalText;
+        btn.style.background = "";
+        btn.style.boxShadow = "";
+        btn.style.opacity = "1";
+      }, 1500);
+    })
+    .catch(() => {
+      btn.innerText = "ERROR";
+      btn.style.background = "#ff4b4b";
+      btn.style.boxShadow = "0 0 30px #ff4b4b";
+      setTimeout(() => {
+        btn.innerText = originalText;
+        btn.style.background = "";
+        btn.style.boxShadow = "";
+        btn.style.opacity = "1";
+      }, 1500);
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register | AVA Training App{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/figma_ui.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="split-auth-container">
+  <div class="auth-graphic-side">
+    <div class="auth-graphic-overlay"></div>
+    <div class="watermark-container">
+      <img src="{% static 'img/ava_logo.png' %}" alt="AVA Identity" class="watermark-logo">
+    </div>
+    <div class="auth-branding">
+      <div class="auth-logo-box">AVA</div>
+      <h2>JOIN THE NETWORK</h2>
+      <p>Register as a new commander to start minting assets and entering the combat arena.</p>
+    </div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-form-wrapper">
+      <h1 class="orbitron form-heading">REGISTER</h1>
+
+      {% if form.non_field_errors %}
+      <div class="auth-error-banner form-error-banner">
+        {{ form.non_field_errors.0 }}
+      </div>
+      {% endif %}
+
+      <form method="POST" class="cyber-form" id="registerForm" novalidate>
+        {% csrf_token %}
+
+        <div class="registration-scroll-area">
+          {% for field in form %}
+          <div class="form-group">
+            <label class="cyber-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="field-error">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <div class="form-group tos-group">
+            <label class="remember-me tos-label">
+              <input type="checkbox" required>
+              <span>I declare that the provided information is true, and I agree to the protocols of the AVA network
+                securely.</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-solid-cyan btn-lg auth-submit-btn">INITIALIZE ACCOUNT</button>
+      </form>
+
+      <div class="auth-footer-link">
+        Already registered? <a href="{% url 'training:login' %}">Access Terminal</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Utilizing previously defined styles from login.html */
+  /* Additions for register.html */
+  .registration-scroll-area {
+    max-height: 450px;
+    overflow-y: auto;
+    padding-right: 10px;
+    margin-bottom: 30px;
+  }
+
+  /* Custom scrollbar for form */
+  .registration-scroll-area::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .registration-scroll-area::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+  }
+
+  .registration-scroll-area::-webkit-scrollbar-thumb {
+    background: rgba(0, 243, 255, 0.3);
+    border-radius: 4px;
+  }
+
+  .registration-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 243, 255, 0.6);
+  }
+
+  .field-error {
+    color: #ff4b4b;
+    font-size: 0.8rem;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .tos-group {
+    margin-top: 15px;
+    background: rgba(0, 243, 255, 0.03);
+    border: 1px solid rgba(0, 243, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+  }
+
+  .tos-label {
+    align-items: flex-start;
+  }
+
+  .tos-label input {
+    margin-top: 4px;
+  }
+
+  .tos-label span {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #94a3b8;
+  }
+
+  /* Copied basics from login to ensure it works identically if accessed first */
+  .split-auth-container {
+    display: flex;
+    background: #0a0d14;
+    border: 1px solid rgba(0, 243, 255, 0.15);
+    border-radius: 24px;
+    overflow: hidden;
+    min-height: 600px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    margin: 20px 0;
+  }
+
+  .auth-graphic-side {
+    flex: 1;
+    position: relative;
+    background: radial-gradient(circle at center, #101522 0%, #050608 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 60px;
+  }
+
+  .auth-graphic-overlay {
+    position: absolute;
+    inset: 0;
+    background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+    opacity: 0.05;
+    pointer-events: none;
+  }
+
+  .auth-robot-graphic {
+    position: absolute;
+    left: 20%;
+    height: 120%;
+    object-fit: contain;
+    opacity: 0.3;
+    filter: blur(2px) grayscale(50%);
+  }
+
+  .watermark-container {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .watermark-logo {
+    width: 80%;
+    opacity: 0.12;
+    object-fit: contain;
+    animation: floatingLogo 8s ease-in-out infinite;
+    transform: none;
+    /* Neutralize any inherited transforms */
+  }
+
+  @keyframes floatingLogo {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .auth-branding {
+    position: relative;
+    z-index: 10;
+    max-width: 400px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    text-align: center;
+  }
+
+  .auth-logo-box {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #00f3ff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #00f3ff;
+    font-weight: 300;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    text-indent: 4px;
+    margin: 0 auto 25px auto;
+    /* Centered with margin */
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+  }
+
+  .auth-branding h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: #fff;
+    font-size: 2.2rem;
+    margin-bottom: 15px;
+    line-height: 1.2;
+  }
+
+  .auth-branding p {
+    color: #94a3b8;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .auth-form-side {
+    flex: 1;
+    background: #050608;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    border-left: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .auth-form-wrapper {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .form-heading {
+    color: #00f3ff;
+    margin-bottom: 40px;
+    font-size: 2rem;
+    letter-spacing: 2px;
+  }
+
+  .form-group {
+    margin-bottom: 25px;
+  }
+
+  .cyber-label {
+    display: block;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cyber-input-lg {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 16px 20px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .cyber-input-lg:focus {
+    outline: none;
+    background: rgba(0, 243, 255, 0.02);
+    border-color: #00f3ff;
+    box-shadow: 0 0 0 4px rgba(0, 243, 255, 0.1);
+  }
+
+  .remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+
+  .auth-submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    background: #000;
+    color: #fff;
+    border: 2px solid #00f3ff;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  .auth-submit-btn:hover {
+    background: rgba(0, 243, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .auth-footer-link {
+    margin-top: 40px;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.95rem;
+  }
+
+  .auth-footer-link a {
+    color: #00f3ff;
+    text-decoration: none;
+    font-weight: 600;
+    margin-left: 5px;
+  }
+
+  .auth-footer-link a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 900px) {
+    .split-auth-container {
+      flex-direction: column;
+    }
+
+    .auth-graphic-side {
+      padding: 40px 20px;
+      min-height: 250px;
+    }
+
+    .auth-branding h2 {
+      font-size: 1.6rem;
+    }
+
+    .auth-form-side {
+      padding: 40px 20px;
+      border-left: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/validation.js' %}"></script>
+{% endblock %}

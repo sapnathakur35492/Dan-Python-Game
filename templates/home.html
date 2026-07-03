@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Command Center | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="command-center-container">
+  
+  <!-- Holographic Hero Section -->
+  <div class="hero-hologram-panel cyber-glass">
+    <div class="hero-content">
+      <div class="system-status orbitron">
+        <span class="status-dot"></span> SYSTEM ONLINE
+      </div>
+      <h1 class="hero-title orbitron">COMMAND CENTER</h1>
+      <p class="hero-subtitle">
+        {% if profile.is_initialized %}
+          Unit <strong style="color:var(--cyan);">{{ profile.unit_name }}</strong> is ready for deployment. Manage assets, enhance parameters, and enter the arena.
+        {% else %}
+          Welcome, Commander. Your first task is to initialize your combat avatar in the creation chamber.
+        {% endif %}
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-box cyber-glass">
+          <span class="stat-label orbitron">EXP</span>
+          <span class="stat-value orbitron glow-text">{{ profile.exp }}</span>
+        </div>
+        <div class="stat-box cyber-glass">
+          <span class="stat-label orbitron">TOKENS</span>
+          <span class="stat-value orbitron glow-text">{{ profile.tokens }}</span>
+        </div>
+        <div class="stat-box cyber-glass">
+          <span class="stat-label orbitron">LEVEL</span>
+          <span class="stat-value orbitron glow-text">{{ profile.level }}</span>
+        </div>
+        {% if profile.is_initialized %}
+        <div class="stat-box cyber-glass">
+          <span class="stat-label orbitron">COMBAT RATING</span>
+          <span class="stat-value orbitron glow-text" style="color: var(--magenta);">{{ profile.health|add:profile.attack|add:profile.defense }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-model-container">
+      {% if profile.avatar_url %}
+        <model-viewer 
+          src="{{ profile.avatar_url }}"
+          camera-controls 
+          auto-rotate 
+          rotation-per-second="30deg"
+          environment-image="neutral"
+          shadow-intensity="1.5"
+          exposure="1.2"
+          interaction-prompt="none"
+          class="dashboard-3d-viewer">
+        </model-viewer>
+      {% else %}
+        <img src="{% static 'img/robot_hero.png' %}" alt="AVA Prime Placeholder" class="placeholder-hologram">
+        <div class="scanner-line"></div>
+      {% endif %}
+      <div class="hologram-base"></div>
+    </div>
+  </div>
+
+  <!-- Feature Modules -->
+  <div class="modules-grid">
+    <!-- Training Module -->
+    <a href="{% url 'training:character_training' %}" class="module-card cyber-glass">
+      <div class="module-icon">
+        <img src="{% static 'img/Training Logo PNG image.png' %}" alt="Training">
+      </div>
+      <div class="module-info">
+        <h3 class="orbitron">AVATAR TRAINING</h3>
+        <p>Enhance combat parameters through rigorous neural training.</p>
+      </div>
+      <div class="module-action orbitron">ENTER →</div>
+    </a>
+
+    <!-- Create Module -->
+    <a href="{% url 'training:character_create' %}" class="module-card cyber-glass">
+      <div class="module-icon">
+        <img src="{% static 'img/XIO LOGO PNG image.png' %}" alt="Create">
+      </div>
+      <div class="module-info">
+        <h3 class="orbitron">AVATAR CREATE</h3>
+        <p>Mint and initialize new combat androids for your squad.</p>
+      </div>
+      <div class="module-action orbitron">ENTER →</div>
+    </a>
+
+    <!-- Leaderboard Module -->
+    <a href="{% url 'training:leaderboard' %}" class="module-card cyber-glass">
+      <div class="module-icon">
+        <img src="{% static 'img/Stealth Logo PNG image.png' %}" alt="Leaderboard">
+      </div>
+      <div class="module-info">
+        <h3 class="orbitron">GLOBAL RANKINGS</h3>
+        <p>View top commanders and global arena leaderboard standings.</p>
+      </div>
+      <div class="module-action orbitron">VIEW →</div>
+    </a>
+
+    <!-- Settings Module -->
+    <a href="{% url 'training:settings' %}" class="module-card cyber-glass">
+      <div class="module-icon">
+        <img src="{% static 'img/Intellect PNG image.png' %}" alt="Settings">
+      </div>
+      <div class="module-info">
+        <h3 class="orbitron">SYSTEM SETTINGS</h3>
+        <p>Configure interface options and wallet connection parameters.</p>
+      </div>
+      <div class="module-action orbitron">CONFIGURE →</div>
+    </a>
+  </div>
+</div>
+
+<style>
+/* Dashboard Styles */
+.command-center-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* Glassmorphism utility */
+.cyber-glass {
+  background: rgba(10, 15, 25, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 243, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Hero Panel */
+.hero-hologram-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 24px;
+  padding: 60px;
+  position: relative;
+  overflow: visible; /* Let models pop out slightly if needed */
+  min-height: 400px;
+}
+
+.hero-hologram-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 75% 50%, rgba(0, 243, 255, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  border-radius: 24px;
+}
+
+.hero-content {
+  flex: 1;
+  max-width: 600px;
+  z-index: 2;
+}
+
+.system-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--cyan);
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  color: #fff;
+  margin-bottom: 15px;
+  text-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+  letter-spacing: 2px;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: #a0aec0;
+  line-height: 1.6;
+  margin-bottom: 40px;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 20px;
+}
+
+.stat-box {
+  padding: 20px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+  border-color: rgba(0, 243, 255, 0.3);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #8f9ba8;
+  letter-spacing: 1.5px;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.glow-text {
+  text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+}
+
+/* 3D Viewer Area */
+.hero-model-container {
+  flex: 1;
+  height: 500px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  margin-top: -40px; /* pull up slightly */
+}
+
+.dashboard-3d-viewer {
+  width: 120%;
+  height: 120%;
+  --poster-color: transparent;
+  outline: none;
+  filter: drop-shadow(0 0 40px rgba(0, 243, 255, 0.2));
+  z-index: 2;
+  transition: transform 0.2s ease-out;
+}
+
+.placeholder-hologram {
+  height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 30px rgba(0, 243, 255, 0.3));
+  animation: float-bot 6s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes float-bot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.scanner-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #00f3ff;
+  box-shadow: 0 0 15px #00f3ff;
+  animation: scan-v 4s linear infinite;
+  opacity: 0.5;
+  top: 10%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hologram-base {
+  position: absolute;
+  bottom: 0;
+  width: 300px;
+  height: 60px;
+  background: radial-gradient(ellipse at center, rgba(0, 243, 255, 0.3) 0%, transparent 70%);
+  border-bottom: 2px solid rgba(0, 243, 255, 0.5);
+  border-radius: 50%;
+  filter: blur(5px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Modules Grid */
+.modules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.module-card {
+  padding: 30px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-decoration: none;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--cyan);
+  opacity: 0;
+  transition: 0.3s;
+}
+
+.module-card:nth-child(2)::before { background: var(--magenta); }
+.module-card:nth-child(3)::before { background: #ff8c00; }
+.module-card:nth-child(4)::before { background: #fff; }
+
+.module-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(0, 243, 255, 0.3);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 243, 255, 0.05);
+  background: rgba(15, 20, 30, 0.8);
+}
+
+.module-card:nth-child(2):hover {
+  border-color: rgba(188, 19, 254, 0.3);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(188, 19, 254, 0.05);
+}
+
+.module-card:nth-child(3):hover {
+  border-color: rgba(255, 140, 0, 0.3);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 140, 0, 0.05);
+}
+
+.module-card:nth-child(4):hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
+}
+
+.module-card:hover::before {
+  opacity: 1;
+}
+
+.module-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s;
+}
+
+.module-icon img {
+  width: 50%;
+  object-fit: contain;
+  opacity: 0.8;
+  transition: 0.3s;
+}
+
+.module-card:hover .module-icon {
+  background: rgba(0, 243, 255, 0.1);
+  border-color: rgba(0, 243, 255, 0.3);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+}
+
+.module-card:hover .module-icon img {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px rgba(0, 243, 255, 0.6));
+}
+
+.module-info h3 {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.module-info p {
+  color: #8f9ba8;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.module-action {
+  margin-top: auto;
+  color: var(--cyan);
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  transform: translateX(-10px);
+  transition: 0.3s;
+}
+
+.module-card:nth-child(2) .module-action { color: var(--magenta); }
+.module-card:nth-child(3) .module-action { color: #ff8c00; }
+.module-card:nth-child(4) .module-action { color: #fff; }
+
+.module-card:hover .module-action {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Responsiveness */
+@media (max-width: 1024px) {
+  .hero-hologram-panel {
+    flex-direction: column;
+    padding: 40px;
+    text-align: center;
+  }
+  
+  .hero-content {
+    margin-bottom: 40px;
+  }
+
+  .system-status {
+    justify-content: center;
+  }
+
+  .stats-grid {
+    justify-content: center;
+  }
+
+  .hero-model-container {
+    width: 100%;
+    height: 350px;
+    margin-top: 0;
+  }
+}
+</style>
+
+{% block extra_js %}
+<!-- 3D Viewer Logic -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+<script>
+  // Add subtle mouse tracking to the 3D container for holographic feel
+  const container = document.querySelector('.hero-hologram-panel');
+  const modelViewer = document.querySelector('.dashboard-3d-viewer');
+  
+  if(container && modelViewer) {
+    container.addEventListener('mousemove', (e) => {
+      const rect = container.getBoundingClientRect();
+      // Calculate offset from center (-1 to 1)
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      
+      // Apply a subtle 3D tilt effect based on mouse position
+      modelViewer.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) scale(1.05)`;
+    });
+    
+    container.addEventListener('mouseleave', () => {
+      modelViewer.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)';
+    });
+  }
+</script>
+{% endblock %}
+{% endblock %}

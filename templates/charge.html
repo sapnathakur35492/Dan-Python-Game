@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Token Charge | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="charge-wrap">
+    <div class="page-header-nav">
+        <a href="{% url 'training:home' %}" class="back-link">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>BACK</span>
+        </a>
+    </div>
+
+    <div class="charge-title-wrap">
+        <h1 class="charge-title orbitron">Charge</h1>
+    </div>
+
+    <div class="trait-icons-grid-card glass-card">
+        <div class="trait-icons-grid">
+            <div class="trait-item">
+                <img src="{% static 'img/Health logo PNG image.png' %}" alt="Health">
+                <span class="orbitron">Health</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Attack logo PNG image.png' %}" alt="Attack">
+                <span class="orbitron">Attack</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Long attack logo PNG image.png' %}" alt="Long Attack">
+                <span class="orbitron">Long Attack</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Defence logo PNG image.png' %}" alt="Defence">
+                <span class="orbitron">Defence</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Resistance Logo PNG image.png' %}" alt="Resistance">
+                <span class="orbitron">Resistance</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Speed logo PNG image.png' %}" alt="Speed">
+                <span class="orbitron">Speed</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Stamina logo PNG image.png' %}" alt="Stamina">
+                <span class="orbitron">Stamina</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Accuracy logo PNG image.png' %}" alt="Accuracy">
+                <span class="orbitron">Accuracy</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Intellect PNG image.png' %}" alt="Intellect">
+                <span class="orbitron">Intellect</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Stealth Logo PNG image.png' %}" alt="Stealth">
+                <span class="orbitron">Stealth</span>
+            </div>
+            <div class="trait-item">
+                <img src="{% static 'img/Energy logo 2 PNG image.png' %}" alt="Energy">
+                <span class="orbitron">Energy</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="currency-purchase-list">
+        <div class="currency-row">
+            <div class="cur-info">
+                <img src="{% static 'img/XDX logo TB 1.0.png' %}" class="cur-icon" alt="XRP">
+                <span class="cur-name orbitron">XRP</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+        <div class="currency-row">
+            <div class="cur-info">
+                <img src="{% static 'img/XDX logo TB 1.0.png' %}" class="cur-icon" alt="XDX">
+                <span class="cur-name orbitron">XDX</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+        <div class="currency-row">
+            <div class="cur-info">
+                <div class="cur-icon-placeholder purple"></div>
+                <span class="cur-name orbitron">XSQUAD</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+        <div class="currency-row">
+            <div class="cur-info">
+                <img src="{% static 'img/XIO LOGO PNG image.png' %}" class="cur-icon" alt="XIO">
+                <span class="cur-name orbitron">XIO</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+        <div class="currency-row">
+            <div class="cur-info">
+                <div class="cur-icon-placeholder white"></div>
+                <span class="cur-name orbitron">XSPECTAR</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+        <div class="currency-row">
+            <div class="cur-info">
+                <div class="cur-icon-placeholder brown"></div>
+                <span class="cur-name orbitron">OVO</span>
+            </div>
+            <span class="cur-val orbitron">0</span>
+            <button class="btn-purchase orbitron">purchase</button>
+        </div>
+    </div>
+
+    <div class="traits-purchase-card glass-card">
+        <div class="q-label orbitron">HOW MANY TRAITS ?</div>
+        <div class="input-sign-row">
+            <input type="text" value="10, 000" class="traits-qty-input orbitron">
+            <button class="btn-sign orbitron">SIGN</button>
+        </div>
+    </div>
+
+    <div class="charge-footer">
+        <a href="{% url 'training:home' %}" class="btn-done orbitron">DONE</a>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+    .charge-wrap {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #000;
+        border-radius: 40px;
+        min-height: 850px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .page-header-nav {
+        margin-bottom: 5px;
+    }
+
+    .back-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-family: 'Orbitron';
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .charge-title {
+        text-align: center;
+        background: var(--accent-cyan);
+        color: #000;
+        padding: 8px 0;
+        width: 200px;
+        margin: 0 auto 10px;
+        border-radius: 20px;
+        font-size: 1.1rem;
+        box-shadow: 0 0 15px var(--accent-cyan-glow);
+    }
+
+    .trait-icons-grid-card {
+        background: rgba(40, 40, 40, 0.4);
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .trait-icons-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+    }
+
+    .trait-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .trait-item img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+    }
+
+    .trait-item span {
+        font-size: 0.5rem;
+        color: #000;
+        background: #fff;
+        padding: 2px 4px;
+        border-radius: 2px;
+        font-weight: 800;
+        text-align: center;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .currency-purchase-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .currency-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .cur-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 110px;
+    }
+
+    .cur-icon {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+    }
+
+    .cur-icon-placeholder {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+    }
+
+    .cur-icon-placeholder.purple {
+        background: #8e44ad;
+    }
+
+    .cur-icon-placeholder.white {
+        background: #ecf0f1;
+    }
+
+    .cur-icon-placeholder.brown {
+        background: #d35400;
+    }
+
+    .cur-name {
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .cur-val {
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        flex: 1;
+        text-align: center;
+    }
+
+    .btn-purchase {
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        padding: 6px 15px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.8rem;
+        cursor: pointer;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-purchase:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-1px);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+    }
+
+    .traits-purchase-card {
+        background: rgba(40, 40, 40, 0.4);
+        border: 2px solid var(--accent-cyan);
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .q-label {
+        background: var(--accent-cyan);
+        color: #000;
+        padding: 6px 15px;
+        border-radius: 8px;
+        display: inline-block;
+        font-weight: 900;
+        font-size: 0.9rem;
+        margin: 0 auto;
+    }
+
+    .input-sign-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--accent-cyan);
+        border-radius: 4px;
+        padding: 4px;
+    }
+
+    .traits-qty-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #fff;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        outline: none;
+    }
+
+    .btn-sign {
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        padding: 10px 20px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-sign:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-1px);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+    }
+
+    .charge-footer {
+        margin-top: auto;
+        padding-bottom: 20px;
+    }
+
+    .btn-done {
+        display: block;
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        padding: 12px 0;
+        width: 60%;
+        margin: 0 auto;
+        border-radius: 25px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-done:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    const traitInput = document.querySelector('.traits-qty-input');
+    const doneBtn = document.querySelector('.btn-done');
+    const currencyButtons = document.querySelectorAll('.btn-purchase');
+    const balanceDisplay = document.querySelector('.currency-row:first-child .cur-val');
+    let selectedPrice = 0.01; // XRP per trait unit
+    let currentBalance = {{ profile.tokens }};
+
+    // Update all currency displays with real balance for now
+    document.querySelectorAll('.cur-val').forEach(v => v.innerText = Math.floor(currentBalance));
+
+    function updateCalculations() {
+        const val = parseInt(traitInput.value.replace(/,/g, ''));
+        if (isNaN(val) || val < 0) {
+            doneBtn.innerText = "INVALID QUANTITY";
+            doneBtn.style.opacity = "0.5";
+            doneBtn.style.pointerEvents = "none";
+        } else {
+            const cost = val * selectedPrice;
+            doneBtn.innerText = `PURCHASE - COST: ${cost.toFixed(2)} XDX`;
+            doneBtn.style.opacity = "1";
+            doneBtn.style.pointerEvents = "auto";
+        }
+    }
+
+    if (traitInput) {
+        traitInput.addEventListener('input', updateCalculations);
+        updateCalculations();
+    }
+
+    async function handlePurchase() {
+        const val = parseInt(traitInput.value.replace(/,/g, ''));
+        const cost = val * selectedPrice;
+
+        if (currentBalance < cost) {
+            alert("Insufficient tokens in your terminal wallet.");
+            return;
+        }
+
+        try {
+            const response = await fetch("{% url 'training:api_purchase' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ cost: cost })
+            });
+            const result = await response.json();
+            if (result.status === 'success') {
+                currentBalance = result.new_balance;
+                document.querySelectorAll('.cur-val').forEach(v => v.innerText = Math.floor(currentBalance));
+                alert("Traits synchronization successful!");
+                window.location.href = "{% url 'training:home' %}";
+            } else {
+                alert("Terminal error: " + result.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Failed to connect to terminal backend.");
+        }
+    }
+
+    if (doneBtn) {
+        doneBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            handlePurchase();
+        });
+    }
+
+    currencyButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            alert("Swapping terminal exchange... XRP/XDX parity active.");
+        });
+    });
+</script>
+{% endblock %}

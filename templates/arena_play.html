@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AVA Training App — In Arena{% endblock %}
+
+{% block back_link %}
+<div class="page-back">
+  <a href="{% url 'training:arena' %}">← BACK</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="arena-play-layout">
+  <div class="arena-play-stats">
+    <div class="arena-stat-row">
+      <span class="arena-stat-icon">❤</span>
+      <span class="arena-stat-label">HEALTH</span>
+      <div class="arena-stat-bar"><span class="arena-stat-fill health-fill" style="width: 80%;"></span></div>
+      <span class="arena-stat-value">0</span>
+    </div>
+    <div class="arena-stat-row">
+      <span class="arena-stat-icon">🛡</span>
+      <span class="arena-stat-label">RESISTANCE</span>
+      <div class="arena-stat-bar"><span class="arena-stat-fill resistance-fill" style="width: 45%;"></span></div>
+      <span class="arena-stat-value">0</span>
+    </div>
+    <div class="arena-stat-row">
+      <span class="arena-stat-icon">🔥</span>
+      <span class="arena-stat-label">STAMINA</span>
+      <div class="arena-stat-bar"><span class="arena-stat-fill stamina-fill" style="width: 60%;"></span></div>
+      <span class="arena-stat-value">0</span>
+    </div>
+  </div>
+
+  <div class="arena-play-center">
+    <h2 class="arena-play-title">In Arena Room</h2>
+  </div>
+
+  <div class="arena-play-controls">
+    <div class="arena-controls-left">
+      <button type="button" class="arena-btn-pill">HIDE</button>
+      <button type="button" class="arena-btn-pill">BLOCK</button>
+      <div class="arena-dpad">
+        <span class="dpad-arrow up">↑</span>
+        <span class="dpad-arrow down">↓</span>
+        <span class="dpad-arrow left">←</span>
+        <span class="dpad-arrow right">→</span>
+        <div class="dpad-center"></div>
+      </div>
+    </div>
+    <div class="arena-controls-right">
+      <button type="button" class="arena-btn-circle">LONG ATTACK</button>
+      <button type="button" class="arena-btn-circle">AIM</button>
+      <button type="button" class="arena-btn-circle">ATK</button>
+      <button type="button" class="arena-btn-circle">RUN</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

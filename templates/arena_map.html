@@ -1,0 +1,472 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AVA Training App — Our Arena Map{% endblock %}
+
+{% block back_link %}
+<div class="page-back">
+  <a href="{% url 'training:arena' %}">← BACK</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="arena-map-container">
+  <div class="page-header-nav">
+    <a href="{% url 'training:arena' %}" class="back-link">
+      <div class="back-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </div>
+      <span>BACK</span>
+    </a>
+  </div>
+
+  <div class="header-capsule">
+    <h1 class="orbitron">OUR ARENA MAP</h1>
+  </div>
+
+  <div class="map-views-scroll">
+    <!-- Left View: Tech Guide -->
+    <div class="map-card glass-card tech-guide">
+      <div class="card-title">
+        <h2 class="orbitron">ARENA ROOM MAP GUIDE<br>(for ue5 dev) ★</h2>
+      </div>
+
+      <div class="tech-diagram-box">
+        <div class="hantar-section">
+          <div class="hantar-box">
+            <span class="orbitron">HANTAR<br>WITH<br>SHIP</span>
+          </div>
+          <div class="hantar-arrow">↓</div>
+          <div class="star-icon">★</div>
+        </div>
+
+        <div class="start-point-row">
+          <div class="dot-indicator"></div>
+          <span class="orbitron">start point</span>
+        </div>
+
+        <div class="door-status">
+          <span class="orbitron">open door</span>
+        </div>
+
+        <div class="bottom-sections">
+          <div class="construction-box">
+            <div class="stacks">
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+              <div class="circle-stack"></div>
+            </div>
+            <div class="construction-info">
+              <p class="orbitron">AVA constuction pops</p>
+              <img src="{% static 'img/robot_hero.png' %}" class="mini-robot" alt="">
+              <p class="orbitron">boxs x ( 3-6)</p>
+              <p class="orbitron">AIRLOCH ROOM</p>
+              <p class="orbitron">closed door</p>
+            </div>
+          </div>
+          <div class="side-info">
+            <div class="guns-box">
+              <span class="orbitron">GUNS<br>AIR<br>MO<br>URY</span>
+            </div>
+            <div class="range-box">
+              <span class="orbitron">SHOOTING<br>RANGE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="window-footer">
+        <span class="orbitron">WINDOW(STARS ★ ✨ UNIVERSE)</span>
+      </div>
+
+      <!-- Decorative elements -->
+      <div class="deco-star s1">★</div>
+      <div class="deco-star s2">★</div>
+      <div class="deco-planet p1">🪐</div>
+      <div class="deco-star s3">✨</div>
+    </div>
+
+    <!-- Right View: Player Map -->
+    <div class="map-card glass-card player-map">
+      <div class="card-title">
+        <h2 class="orbitron">OUR ARENA MAP</h2>
+      </div>
+
+      <div class="player-diagram-box">
+        <div class="top-placement">
+          <img src="{% static 'img/robot_hero.png' %}" class="map-robot r1" alt="">
+          <img src="{% static 'img/robot_hero.png' %}" class="map-robot r2" alt="">
+          <img src="{% static 'img/robot_hero.png' %}" class="map-robot r3" alt="">
+        </div>
+
+        <div class="bottom-placement">
+          <p class="orbitron cyan-text">HELLO,<br>human player</p>
+          <img src="{% static 'img/robot_hero.png' %}" class="map-robot main-r" alt="">
+          <div class="dimension-line h">
+            <span class="orbitron">25</span>
+          </div>
+          <div class="dimension-line v">
+            <span class="orbitron">25</span>
+          </div>
+        </div>
+      </div>
+      <div class="size-label">
+        <span class="orbitron">25x25</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .arena-map-container {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #000;
+    border-radius: 40px;
+    min-height: 850px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-capsule {
+    background: var(--accent-cyan);
+    color: #000;
+    padding: 10px 0;
+    width: 280px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 0 20px var(--accent-cyan-glow);
+  }
+
+  .header-capsule h1 {
+    font-size: 1.4rem;
+    font-weight: 900;
+  }
+
+  .map-views-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding-bottom: 40px;
+  }
+
+  .map-card {
+    border: 2px solid #fff;
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    background: rgba(10, 10, 10, 0.8);
+  }
+
+  .tech-guide {
+    min-height: 500px;
+  }
+
+  .tech-guide .card-title h2 {
+    font-size: 0.85rem;
+    color: var(--accent-cyan);
+    margin-bottom: 15px;
+  }
+
+  .tech-diagram-box {
+    border: 1px solid #fff;
+    padding: 15px;
+    position: relative;
+    min-height: 400px;
+  }
+
+  .hantar-box {
+    border: 1px solid #fff;
+    width: 50px;
+    padding: 5px;
+    text-align: center;
+    font-size: 0.6rem;
+    line-height: 1.2;
+  }
+
+  .hantar-arrow {
+    padding-left: 20px;
+    font-size: 1.5rem;
+    color: #fff;
+  }
+
+  .star-icon {
+    font-size: 1.5rem;
+    color: #f1c40f;
+    margin-top: -10px;
+  }
+
+  .start-point-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 20px 80px;
+  }
+
+  .dot-indicator {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+  }
+
+  .start-point-row span {
+    font-size: 0.7rem;
+    color: #fff;
+  }
+
+  .door-status {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .door-status span {
+    font-size: 0.75rem;
+    color: #fff;
+  }
+
+  .bottom-sections {
+    display: flex;
+    border-top: 1px solid #fff;
+    min-height: 200px;
+  }
+
+  .construction-box {
+    flex: 2;
+    border-right: 1px solid #fff;
+    display: flex;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .circle-stack {
+    width: 15px;
+    height: 15px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    margin-bottom: 2px;
+  }
+
+  .construction-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.55rem;
+    color: #fff;
+  }
+
+  .mini-robot {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+  }
+
+  .side-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .guns-box,
+  .range-box {
+    flex: 1;
+    border-bottom: 1px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.6rem;
+    padding: 5px;
+    color: #fff;
+  }
+
+  .range-box {
+    border-bottom: none;
+    border: 1px solid #fff;
+    margin: 10px;
+  }
+
+  .window-footer {
+    font-size: 0.65rem;
+    color: var(--accent-cyan);
+    margin-top: 10px;
+    font-weight: 800;
+  }
+
+  /* Decos */
+  .deco-star {
+    position: absolute;
+    color: #fff;
+    font-size: 0.8rem;
+  }
+
+  .s1 {
+    top: 50px;
+    right: 20px;
+  }
+
+  .s2 {
+    top: 120px;
+    right: 40px;
+  }
+
+  .s3 {
+    bottom: 20px;
+    right: 60px;
+  }
+
+  .deco-planet {
+    position: absolute;
+    font-size: 1.2rem;
+    top: 180px;
+    right: 15px;
+  }
+
+  /* Player Map Styles */
+  .player-map .tech-diagram-box {
+    border: 1px solid #fff;
+  }
+
+  .player-diagram-box {
+    border: 1px solid #fff;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-placement,
+  .bottom-placement {
+    flex: 1;
+    border-bottom: 1px solid #fff;
+    position: relative;
+    padding: 20px;
+  }
+
+  .bottom-placement {
+    border-bottom: none;
+    text-align: center;
+  }
+
+  .map-robot {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    position: absolute;
+  }
+
+  .r1 {
+    top: 30px;
+    left: 50px;
+  }
+
+  .r2 {
+    top: 15px;
+    right: 60px;
+  }
+
+  .r3 {
+    bottom: 30px;
+    right: 40px;
+  }
+
+  .main-r {
+    position: relative;
+    width: 60px;
+    height: 60px;
+  }
+
+  .cyan-text {
+    color: var(--accent-cyan);
+    font-size: 0.8rem;
+    margin-bottom: 15px;
+  }
+
+  .dimension-line {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-cyan);
+  }
+
+  .dimension-line.h {
+    bottom: 5px;
+    left: 20px;
+    right: 20px;
+    border-bottom: 1px solid var(--accent-cyan);
+    height: 10px;
+  }
+
+  .dimension-line.h::before,
+  .dimension-line.h::after {
+    content: '←';
+    position: absolute;
+    left: -10px;
+  }
+
+  .dimension-line.h::after {
+    content: '→';
+    left: auto;
+    right: -10px;
+  }
+
+  .dimension-line.v {
+    right: 5px;
+    top: 20px;
+    bottom: 20px;
+    border-right: 1px solid var(--accent-cyan);
+    width: 10px;
+  }
+
+  .dimension-line.h span,
+  .dimension-line.v span {
+    background: #000;
+    padding: 0 5px;
+    font-size: 0.7rem;
+  }
+
+  .size-label {
+    text-align: right;
+    color: #fff;
+    font-size: 0.8rem;
+    margin-top: 5px;
+  }
+
+  .page-header-nav {
+    margin-bottom: 10px;
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Orbitron';
+    font-weight: 700;
+  }
+
+  .back-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+{% endblock %}

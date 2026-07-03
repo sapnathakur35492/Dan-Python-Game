@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Training Arena | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="arena-wrap">
+    <div class="page-header-nav">
+        <a href="{% url 'training:home' %}" class="back-link">
+            <div class="back-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </div>
+            <span>BACK</span>
+        </a>
+    </div>
+
+    <!-- Selection Menu View -->
+    <div id="arena-menu" class="arena-view active">
+        <div class="arena-header">
+            <h1 class="orbitron">ARENA<br>ROOM</h1>
+        </div>
+
+        <div class="training-options-list">
+            <button class="btn-arena orbitron" onclick="startTraining('HEALTH TRAINING')">HEALTH TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('ATTACK TRAINING')">ATTACK TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('LONG ATTACK TRAINING')">LONG ATTACK
+                TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('DEFENCE TRAINING')">DEFENCE TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('RESISTANCE TRAINING')">RESISTANCE
+                TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('SPEED TRAINING')">SPEED TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('STAMINA TRAINING')">STAMINA TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('ACCURACY TRAINING')">ACCURACY TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('INTELLIGENT TRAINING')">INTELLIGENT
+                TRAINING</button>
+            <button class="btn-arena orbitron" onclick="startTraining('STEALTH TRAINING')">STEALTH TRAINING</button>
+        </div>
+    </div>
+
+    <!-- Active Arena View -->
+    <div id="arena-active" class="arena-view">
+        <div class="active-stats-top">
+            <div class="stat-progress-row">
+                <div class="stat-badge green">
+                    <img src="{% static 'img/Health logo PNG image.png' %}" alt="">
+                    <span class="orbitron">HEALTH</span>
+                </div>
+                <div class="stat-bar-outer">
+                    <div class="stat-bar-fill green" style="width: 85%;"></div>
+                </div>
+                <span class="stat-num orbitron">0</span>
+            </div>
+            <div class="stat-progress-row">
+                <div class="stat-badge purple">
+                    <img src="{% static 'img/Resistance Logo PNG image.png' %}" alt="">
+                    <span class="orbitron">RESISTANCE</span>
+                </div>
+                <div class="stat-bar-outer">
+                    <div class="stat-bar-fill purple" style="width: 75%;"></div>
+                </div>
+                <span class="stat-num orbitron">0</span>
+            </div>
+            <div class="stat-progress-row">
+                <div class="stat-badge orange">
+                    <img src="{% static 'img/Stamina logo PNG image.png' %}" alt="">
+                    <span class="orbitron">STAMINA</span>
+                </div>
+                <div class="stat-bar-outer">
+                    <div class="stat-bar-fill orange" style="width: 80%;"></div>
+                </div>
+                <span class="stat-num orbitron">0</span>
+            </div>
+        </div>
+
+        <div class="center-label">
+            <h2 class="orbitron">In<br>ARENA<br>ROOM</h2>
+        </div>
+
+        <!-- Interface Controls -->
+        <div class="arena-interface">
+            <div class="left-controls">
+                <button class="btn-round-cyan orbitron">HIDE</button>
+                <button class="btn-round-cyan orbitron">BLOCK</button>
+
+                <div class="virtual-joystick">
+                    <div class="joystick-ring">
+                        <span class="arrow-up">↑</span>
+                        <span class="arrow-right">→</span>
+                        <span class="arrow-down">↓</span>
+                        <span class="arrow-left">←</span>
+                        <div class="joystick-knob"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-controls">
+                <div class="action-cluster">
+                    <button class="action-node long-atk orbitron">LONG<br>ATTACK</button>
+                    <div class="action-middle-row">
+                        <button class="action-node small orbitron">AIM</button>
+                        <button class="action-node small orbitron ultimate-node">ULTIMATE</button>
+                        <button class="action-node small orbitron">ATK</button>
+                    </div>
+                    <button class="action-node small orbitron">RUN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isTraining = false;
+    let stamina = {{ profile.stamina }};
+    let resistance = {{ profile.resistance }};
+    let health = {{ profile.health }};
+    let expGain = 0;
+
+    function startTraining(type) {
+        document.getElementById('arena-menu').classList.remove('active');
+        document.getElementById('arena-active').classList.add('active');
+        document.querySelector('#arena-active .center-label h2').innerHTML = type.replace(' ', '<br>');
+        isTraining = true;
+        updateBars();
+    }
+
+    function updateBars() {
+        document.querySelector('.stat-bar-fill.green').style.width = health + '%';
+        document.querySelectorAll('.stat-num')[0].innerText = Math.floor(health);
+
+        document.querySelector('.stat-bar-fill.purple').style.width = resistance + '%';
+        document.querySelectorAll('.stat-num')[1].innerText = Math.floor(resistance);
+
+        document.querySelector('.stat-bar-fill.orange').style.width = stamina + '%';
+        document.querySelectorAll('.stat-num')[2].innerText = Math.floor(stamina);
+    }
+
+    async function syncStats() {
+        try {
+            await fetch("{% url 'training:api_update_stats' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    stamina: Math.floor(stamina),
+                    health: Math.floor(health),
+                    exp_gain: expGain
+                })
+            });
+            expGain = 0; // Reset after sync
+        } catch (err) {
+            console.error("Sync failed:", err);
+        }
+    }
+
+    // Battle Actions
+    document.querySelectorAll('.btn-round-cyan, .action-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const action = btn.innerText.toUpperCase().replace(/\n/g, '').replace(' ', '');
+            if (action === 'HIDE' || action === 'BLOCK') {
+                stamina = Math.max(0, stamina - 2);
+                resistance = Math.min(100, resistance + 1);
+                expGain += 2;
+            } else if (action.includes('ATK')) {
+                stamina = Math.max(0, stamina - 5);
+                health = Math.max(0, health - 0.5);
+                expGain += 5;
+            } else if (action === 'ULTIMATE') {
+                stamina = Math.max(0, stamina - 20);
+                health = Math.min(100, health + 5);
+                expGain += 15;
+            } else if (action === 'RUN') {
+                stamina = Math.max(0, stamina - 3);
+                expGain += 1;
+            }
+            updateBars();
+
+            // Sync every 5 EXP or so for more responsive Dashboard updates
+            if (expGain >= 5) syncStats();
+
+            const label = document.querySelector('.center-label');
+            label.style.transform = 'scale(1.1)';
+            setTimeout(() => label.style.transform = 'scale(1)', 100);
+        });
+    });
+
+    // Joystick Logic
+    const joystickRing = document.querySelector('.joystick-ring');
+    const joystickKnob = document.querySelector('.joystick-knob');
+    let isMoving = false;
+
+    joystickRing.addEventListener('touchstart', (e) => { e.preventDefault(); isMoving = true; });
+    joystickRing.addEventListener('mousedown', (e) => { e.preventDefault(); isMoving = true; });
+
+    const stopMoving = () => {
+        if (isMoving) syncStats();
+        isMoving = false;
+        joystickKnob.style.transform = 'translate(-50%, -50%)';
+        document.querySelector('.center-label').style.marginLeft = '0px';
+        document.querySelector('.center-label').style.marginTop = '0px';
+    };
+
+    window.addEventListener('mouseup', stopMoving);
+    window.addEventListener('touchend', stopMoving);
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isMoving) return;
+        moveJoystick(e.clientX, e.clientY);
+    });
+    window.addEventListener('touchmove', (e) => {
+        if (!isMoving) return;
+        moveJoystick(e.touches[0].clientX, e.touches[0].clientY);
+    });
+
+    function moveJoystick(x, y) {
+        const rect = joystickRing.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const deltaX = x - centerX;
+        const deltaY = y - centerY;
+        const distance = Math.min(40, Math.sqrt(deltaX * deltaX + deltaY * deltaY));
+        const angle = Math.atan2(deltaY, deltaX);
+
+        const moveX = Math.cos(angle) * distance;
+        const moveY = Math.sin(angle) * distance;
+
+        joystickKnob.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+
+        const label = document.querySelector('.center-label');
+        label.style.marginLeft = (moveX / 5) + 'px';
+        label.style.marginTop = (moveY / 5) + 'px';
+
+        stamina = Math.max(0, stamina - 0.05);
+        expGain += 0.1;
+        updateBars();
+    }
+
+    // Toggle View Utility
+    function toggleView(id) {
+        document.querySelectorAll('.arena-view').forEach(v => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'arena-menu') syncStats();
+    }
+
+    // Handle back button behavior
+    document.querySelector('.back-link').addEventListener('click', async (e) => {
+        const activeView = document.querySelector('.arena-view.active');
+        if (activeView.id === 'arena-active') {
+            e.preventDefault();
+            await syncStats();
+            toggleView('arena-menu');
+        }
+    });
+</script>
+
+<style>
+    .arena-wrap {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #000;
+        border-radius: 40px;
+        min-height: 850px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .arena-view {
+        display: none;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .arena-view.active {
+        display: flex;
+    }
+
+    .arena-header {
+        text-align: center;
+        margin: 20px 0 30px;
+    }
+
+    .arena-header h1 {
+        font-size: 2rem;
+        color: #fff;
+        line-height: 1.1;
+        letter-spacing: 1px;
+    }
+
+    .training-options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-arena {
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        padding: 12px 0;
+        width: 100%;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(0, 243, 255, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .btn-arena:hover {
+        background: rgba(0, 243, 255, 0.08);
+        box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+        transform: scale(1.02);
+    }
+
+    .btn-arena:active {
+        transform: scale(0.97);
+    }
+
+    /* Active Training UI Styles */
+    .active-stats-top {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .stat-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .stat-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        color: #000;
+        padding: 3px 8px;
+        border-radius: 4px;
+        min-width: 100px;
+    }
+
+    .stat-badge img {
+        width: 14px;
+        height: 14px;
+        object-fit: contain;
+    }
+
+    .stat-badge span {
+        font-size: 0.55rem;
+        font-weight: 800;
+    }
+
+    .stat-bar-outer {
+        flex: 1;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .stat-bar-fill {
+        height: 100%;
+        border-radius: 2px;
+    }
+
+    .stat-bar-fill.orange {
+        background: #f39c12;
+    }
+
+    .stat-bar-fill.purple {
+        background: #9b59b6;
+    }
+
+    .stat-bar-fill.green {
+        background: #2ecc71;
+    }
+
+    .stat-num {
+        color: #fff;
+        font-size: 0.7rem;
+        width: 15px;
+        text-align: right;
+    }
+
+    .center-label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .center-label h2 {
+        font-size: 2.2rem;
+        color: #fff;
+        line-height: 1;
+    }
+
+    .arena-interface {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 30px;
+    }
+
+    .left-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .btn-round-cyan {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        font-weight: 700;
+        font-size: 0.75rem;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-round-cyan:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+    }
+
+    .virtual-joystick {
+        margin-top: 10px;
+    }
+
+    .joystick-ring {
+        width: 150px;
+        height: 150px;
+        background: #bbb;
+        border-radius: 50%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .joystick- ring span {
+        position: absolute;
+        color: #555;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .arrow-up {
+        top: 10px;
+    }
+
+    .arrow-right {
+        right: 10px;
+    }
+
+    .arrow-down {
+        bottom: 10px;
+    }
+
+    .arrow-left {
+        left: 10px;
+    }
+
+    .joystick-knob {
+        width: 60px;
+        height: 60px;
+        background: var(--accent-cyan);
+        border-radius: 50%;
+        box-shadow: 0 0 30px var(--accent-cyan-glow);
+        border: 2px solid #fff;
+    }
+
+    .right-controls {
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .action-cluster {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .action-node {
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        border-radius: 50%;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .action-node:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: scale(1.05);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+    }
+
+    .action-node.long-atk {
+        width: 80px;
+        height: 80px;
+        font-size: 0.6rem;
+        line-height: 1;
+    }
+
+    .action-node.small {
+        width: 70px;
+        height: 70px;
+        font-size: 0.75rem;
+    }
+
+    .action-middle-row {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-header-nav {
+        margin-bottom: 20px;
+        z-index: 10;
+    }
+
+    .back-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-family: 'Orbitron';
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .back-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}

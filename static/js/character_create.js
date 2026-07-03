@@ -1,0 +1,343 @@
+(function(){
+  var CSRF = document.querySelector('meta[name=csrf]').content;
+  var SAVE_CHAR_URL = document.querySelector('meta[name=save-char-url]').content;
+  var SAVE_AVT_URL = document.querySelector('meta[name=save-avt-url]').content;
+  var SELECT_URL = document.querySelector('meta[name=select-url]').content;
+  var EXISTING_URL = (document.querySelector('meta[name=existing-avatar]').content || '').trim();
+
+  var SESSION_URL = (document.querySelector('meta[name=avaturn-session-url]') || {}).content;
+
+  var TRAITS = ['health','attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth'];
+  var TRAIT_ICONS = {
+    health:'Health logo PNG image.png', attack:'Attack logo PNG image.png',
+    defense:'Defence logo PNG image.png', energy:'Energy logo 2 PNG image.png',
+    stamina:'Stamina logo PNG image.png', resistance:'Resistance Logo PNG image.png',
+    speed:'Speed logo PNG image.png', accuracy:'Accuracy logo PNG image.png',
+    intellect:'Intellect PNG image.png', stealth:'Stealth Logo PNG image.png'
+  };
+
+  var state = { avatarUrl: EXISTING_URL || '', name: '', traits: {} };
+  TRAITS.forEach(function(t){ state.traits[t] = 1; });
+
+  if(state.avatarUrl) {
+    showAvatarPreview();
+    
+    // Hide the creation tools to enforce one avatar per account
+    var btnScan = document.getElementById('btn-initiate-scan');
+    var s1Label = document.getElementById('s1-action-label');
+    var avContainer = document.getElementById('avaturn-container');
+    if(btnScan) btnScan.style.display = 'none';
+    if(avContainer) avContainer.style.display = 'none';
+    if(s1Label) s1Label.innerHTML = 'AVATAR ALREADY GENERATED <br><span style="font-size:0.5rem; color:#fff;">Please proceed to stats assignment.</span>';
+    
+    // Auto-advance to the stats screen (Step 2)
+    setTimeout(function(){ setStep(2); }, 50);
+  }
+
+
+
+  function onAvatarSelected(url){
+    state.avatarUrl = url;
+    
+    var avaturnContainer = document.getElementById('avaturn-container');
+    if(avaturnContainer) avaturnContainer.style.display = 'none';
+    
+    showAvatarPreview();
+    
+    // Save to backend and automatically proceed to next step
+    fetch(SAVE_AVT_URL, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+      body:JSON.stringify({avatar_url:url})
+    }).then(function() {
+      // Automatically advance to Step 2 for a seamless experience
+      setStep(2);
+    }).catch(function(){
+      setStep(2);
+    });
+  }
+
+  function showAvatarPreview(){
+    if(!state.avatarUrl) return;
+    document.getElementById('s1-placeholder').style.display = 'none';
+    var mv = document.getElementById('s1-preview');
+    mv.style.display = 'block';
+    mv.setAttribute('src', state.avatarUrl);
+    document.getElementById('s1-badge').style.display = 'block';
+    document.getElementById('btn-step1-next').disabled = false;
+  }
+
+  // ─── Load model into any model-viewer by id ────────
+  function loadModel(viewerId, url){
+    var mv = document.getElementById(viewerId);
+    if(!mv || !url) return;
+    mv.setAttribute('src', url);
+    // Add error handler
+    mv.addEventListener('error', function(){
+      console.warn('Model load failed for', viewerId, url);
+    }, {once: true});
+  }
+
+  // ─── INITIATE API SCAN ────────────────────────────
+  var btnScan = document.getElementById('btn-initiate-scan');
+  var avaturnContainer = document.getElementById('avaturn-container');
+  var avaturnIframe = document.getElementById('avaturn-iframe');
+  
+  if(btnScan) {
+    btnScan.addEventListener('click', function(){
+      btnScan.textContent = 'CONNECTING...';
+      btnScan.disabled = true;
+      
+      // Fetch session URL
+      fetch(SESSION_URL, {
+        method: 'GET',
+        headers: {
+          'X-CSRFToken': CSRF,
+          'Accept': 'application/json'
+        }
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if(res.status === 'success' && res.url) {
+          // Hide placeholder, show iframe
+          document.getElementById('s1-placeholder').style.display = 'none';
+          btnScan.style.display = 'none';
+          document.getElementById('s1-action-label').style.display = 'none';
+          
+          avaturnIframe.src = res.url;
+          avaturnContainer.style.display = 'block';
+        } else {
+          alert('Failed to initialize session.');
+          btnScan.textContent = '◉ INITIATE NEURAL SCAN';
+          btnScan.disabled = false;
+        }
+      })
+      .catch(function(err) {
+        console.error(err);
+        alert('Network error initializing session.');
+        btnScan.textContent = '◉ INITIATE NEURAL SCAN';
+        btnScan.disabled = false;
+      });
+    });
+  }
+
+  // ─── STEP NAVIGATION ──────────────────────────────
+  function setStep(n){
+    for(var i=1;i<=4;i++){
+      var el = document.getElementById('step-'+i);
+      if(i===n) el.classList.add('active'); else el.classList.remove('active');
+      var pd = document.getElementById('pd'+i);
+      if(i===n){ pd.classList.add('active'); pd.classList.remove('done'); }
+      else if(i<n){ pd.classList.remove('active'); pd.classList.add('done'); }
+      else { pd.classList.remove('active'); pd.classList.remove('done'); }
+    }
+    if(n===2){
+      loadModel('avatar-viewer-s2', state.avatarUrl);
+      document.getElementById('s2-name').textContent = state.name || '—';
+    }
+    if(n===3){
+      loadModel('avatar-viewer-s3', state.avatarUrl);
+    }
+    if(n===4){
+      loadModel('avatar-viewer-s4', state.avatarUrl);
+      document.getElementById('s4-name').textContent = state.name || '—';
+      buildFinalStats();
+    }
+    window.scrollTo(0,0);
+  }
+
+  // ─── TRAITS ────────────────────────────────────────
+  (function buildTraits(){
+    var c = document.getElementById('traits-container');
+    TRAITS.forEach(function(t){
+      var name = t.charAt(0).toUpperCase()+t.slice(1);
+      var icon = TRAIT_ICONS[t]||'';
+      var row = document.createElement('div');
+      row.className = 'trait-row';
+      row.innerHTML =
+        '<div class="trait-top">'+
+          '<div style="display:flex;align-items:center;gap:8px;flex:1;">'+
+            '<img src="/static/img/'+icon+'" class="trait-icon" onerror="this.style.display=\'none\'">'+
+            '<span class="trait-name orbitron">'+name+'</span>'+
+          '</div>'+
+          '<div class="trait-controls">'+
+            '<button class="btn-trait-adj minus" data-t="'+t+'">-</button>'+
+            '<input type="number" class="trait-input orbitron" id="tv_'+t+'" data-t="'+t+'" value="1" min="1" max="100">'+
+            '<button class="btn-trait-adj plus" data-t="'+t+'">+</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="trait-track">'+
+          '<div class="trait-fill" id="tf_'+t+'" style="width:1%"></div>'+
+        '</div>';
+      c.appendChild(row);
+      state.traits[t] = 1;
+    });
+    var MAX = 100;
+    var ptsEl = document.getElementById('pts-display');
+    var warnEl = document.getElementById('pts-warn');
+
+    function updateTotal() {
+      var total = 0;
+      c.querySelectorAll('.trait-input').forEach(function(inp){
+        var val = parseInt(inp.value);
+        total += (isNaN(val) || val < 1) ? 1 : val;
+      });
+      ptsEl.textContent = MAX - total;
+      return total;
+    }
+
+    function enforceLimitAndVisuals(inp) {
+      var val = parseInt(inp.value);
+      if (isNaN(val)) val = 1;
+      if(val < 1) { val = 1; inp.value = 1; }
+      
+      var total = updateTotal();
+      if(total > MAX) {
+        // Reduce this input by the excess
+        var excess = total - MAX;
+        val = val - excess;
+        inp.value = val;
+        total = MAX;
+        updateTotal();
+        warnEl.textContent = '⚠ LIMIT REACHED';
+        setTimeout(function(){ warnEl.textContent=''; }, 2000);
+      }
+      var t2 = inp.dataset.t;
+      state.traits[t2] = val;
+      document.getElementById('tf_'+t2).style.width = val+'%';
+    }
+
+    c.querySelectorAll('.trait-input').forEach(function(inp){
+      inp.addEventListener('input', function(){ enforceLimitAndVisuals(inp); });
+      inp.addEventListener('blur', function(){
+        var val = parseInt(inp.value);
+        if (isNaN(val) || val < 1) {
+          inp.value = 1;
+          enforceLimitAndVisuals(inp);
+        }
+      });
+    });
+
+    c.querySelectorAll('.btn-trait-adj').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var t2 = this.dataset.t;
+        var inp = document.getElementById('tv_'+t2);
+        var val = parseInt(inp.value) || 1;
+        if(this.classList.contains('minus') && val > 1){
+          inp.value = val - 1;
+        } else if(this.classList.contains('plus')){
+          inp.value = val + 1;
+        }
+        enforceLimitAndVisuals(inp);
+      });
+    });
+
+    // Run initial update to set points and width
+    updateTotal();
+  })();
+
+  function buildFinalStats(){
+    var g = document.getElementById('final-stats');
+    g.innerHTML = '';
+    TRAITS.forEach(function(t){
+      var cell = document.createElement('div');
+      cell.className = 'stat-cell';
+      cell.innerHTML = '<div class="s-name orbitron">'+t.toUpperCase()+'</div><div class="s-val orbitron">'+(state.traits[t]||0)+'</div>';
+      g.appendChild(cell);
+    });
+  }
+
+  // ─── SAVE ──────────────────────────────────────────
+  function saveCharacter(){
+    var btn = document.getElementById('btn-confirm');
+    btn.disabled = true;
+    btn.textContent = 'INITIALIZING...';
+    var payload = {
+      name: state.name || 'AVA-'+Date.now().toString(36).toUpperCase(),
+      appearance: { name:state.name, avatarUrl:state.avatarUrl, is_ai_avatar:true, traits:state.traits }
+    };
+    fetch(SAVE_CHAR_URL, {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify(payload)})
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if(res.status==='success') window.location.href = SELECT_URL;
+      else { alert('Error: '+res.message); btn.disabled=false; btn.textContent='◉ CONFIRM & INITIALIZE'; }
+    })
+    .catch(function(){ alert('Connection error.'); btn.disabled=false; btn.textContent='◉ CONFIRM & INITIALIZE'; });
+  }
+
+  // ─── EVENT WIRING ──────────────────────────────────
+  document.getElementById('btn-step1-next').addEventListener('click', function(){
+    setStep(2);
+  });
+  document.getElementById('btn-step2-back').addEventListener('click', function(){ setStep(1); });
+  document.getElementById('btn-step2-next').addEventListener('click', function(){ setStep(3); });
+  document.getElementById('btn-step3-back').addEventListener('click', function(){ setStep(2); });
+  document.getElementById('btn-step3-next').addEventListener('click', function(){
+    // Ensure all empty/invalid inputs are visually set to 1
+    var container = document.getElementById('traits-container');
+    if (container) {
+      container.querySelectorAll('.trait-input').forEach(function(inp){
+        var val = parseInt(inp.value);
+        if (isNaN(val) || val < 1) {
+          inp.value = 1;
+          var t2 = inp.dataset.t;
+          state.traits[t2] = 1;
+          document.getElementById('tf_'+t2).style.width = '1%';
+        }
+      });
+      // Force update display points
+      var total = 0;
+      container.querySelectorAll('.trait-input').forEach(function(inp){
+        var val = parseInt(inp.value);
+        total += (isNaN(val) || val < 1) ? 1 : val;
+      });
+      document.getElementById('pts-display').textContent = 100 - total;
+    }
+
+    var n = document.getElementById('charName').value.trim();
+    if(!n){ alert('Please enter a character designation.'); return; }
+    
+    // Validate traits
+    var invalidTraits = [];
+    TRAITS.forEach(function(t){
+      var val = state.traits[t] || 0;
+      if(val < 1) {
+        invalidTraits.push(t.toUpperCase());
+      }
+    });
+    if(invalidTraits.length > 0){
+      alert('The following traits must have a minimum of 1 point: ' + invalidTraits.join(', '));
+      return;
+    }
+    
+    var total = 0;
+    TRAITS.forEach(function(t){ total += state.traits[t]; });
+    if(total > 100){
+      alert('Total points allocated cannot exceed 100.');
+      return;
+    }
+
+    state.name = n;
+    setStep(4);
+  });
+  document.getElementById('btn-step4-back').addEventListener('click', function(){ setStep(3); });
+  document.getElementById('btn-confirm').addEventListener('click', saveCharacter);
+
+  // Listen for postMessage from external avatar tools
+  window.addEventListener('message', function(ev){
+    if(!ev.data) return;
+    var d = ev.data;
+    
+    // Check for standard Avaturn export event
+    if(d.source === 'avaturn' && d.eventName === 'v2.avatar.exported' && d.data && d.data.url) {
+      onAvatarSelected(d.data.url);
+      return;
+    }
+    
+    var url2 = '';
+    if(typeof d === 'string' && (d.indexOf('.glb') !== -1 || d.indexOf('.gltf') !== -1)) url2 = d;
+    else if(d.url && typeof d.url === 'string') url2 = d.url;
+    else if(d.avatarUrl) url2 = d.avatarUrl;
+    if(url2) onAvatarSelected(url2);
+  });
+})();

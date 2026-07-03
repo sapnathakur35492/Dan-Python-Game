@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AVA Training App — Arena Build Reference{% endblock %}
+
+{% block back_link %}
+<div class="page-back">
+  <a href="{% url 'training:arena' %}">← BACK</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="arena-reference-container">
+  <div class="page-header-nav">
+    <a href="{% url 'training:arena' %}" class="back-link">
+      <div class="back-circle">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </div>
+      <span>BACK</span>
+    </a>
+  </div>
+
+  <div class="header-capsule">
+    <h1 class="orbitron">OUR ARENA MAP</h1>
+  </div>
+
+  <div class="reference-content">
+    <h2 class="orbitron cyan-text">ARENA ROOM BUILD REFERANCE<br>(for ue5 dev)</h2>
+
+    <div class="ref-image-scroll">
+      <div class="ref-block glass-card">
+        <div class="img-frame">
+          <img src="{% static 'img/arena-ref-1.png' %}" alt="UE5 Scene 1"
+            onerror="this.src='https://via.placeholder.com/800x450/000000/00FCFF?text=UE5+SCENE+1'">
+        </div>
+      </div>
+
+      <div class="ref-block glass-card">
+        <div class="img-frame">
+          <img src="{% static 'img/arena-ref-2.png' %}" alt="UE5 Scene 2"
+            onerror="this.src='https://via.placeholder.com/800x450/000000/00FCFF?text=UE5+SCENE+2'">
+        </div>
+      </div>
+
+      <!-- Full portrait view as seen in the 2nd phone of Figma row -->
+      <div class="ref-block-full glass-card">
+        <div class="portrait-frame">
+          <img src="{% static 'img/arena-ref-3.png' %}" alt="Arena Entrance"
+            onerror="this.src='https://via.placeholder.com/450x800/000000/00FCFF?text=ARENA+ENTRANCE+PORTRAIT'">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .arena-reference-container {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #000;
+    border-radius: 40px;
+    min-height: 850px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-capsule {
+    background: var(--accent-cyan);
+    color: #000;
+    padding: 10px 0;
+    width: 280px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 0 20px var(--accent-cyan-glow);
+  }
+
+  .header-capsule h1 {
+    font-size: 1.4rem;
+    font-weight: 900;
+  }
+
+  .reference-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cyan-text {
+    color: var(--accent-cyan);
+    font-size: 1rem;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .ref-image-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding-bottom: 50px;
+  }
+
+  .ref-block {
+    border: 2px solid #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .img-frame img {
+    width: 100%;
+    display: block;
+    object-fit: contain;
+  }
+
+  .ref-block-full {
+    border: 2px solid #fff;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .portrait-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .page-header-nav {
+    margin-bottom: 10px;
+  }
+
+  .back-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Orbitron';
+    font-weight: 700;
+  }
+
+  .back-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+{% endblock %}

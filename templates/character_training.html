@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Character Part | The AVA Program{% endblock %}
+
+{% block content %}
+<div class="character-training-wrap">
+
+    <div class="training-container">
+        <!-- Stats Card -->
+        <div class="stats-card glass-card">
+            <!-- 3D Character Viewer — FUZION-XIO Style -->
+            <div class="robot-face-frame" id="three-training-container">
+                <model-viewer
+                    id="training-model-viewer"
+                    src="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb"
+                    camera-controls
+                    auto-rotate
+                    auto-rotate-delay="0"
+                    rotation-per-second="30deg"
+                    shadow-intensity="1.2"
+                    shadow-softness="0.8"
+                    environment-image="neutral"
+                    exposure="1.1"
+                    interaction-prompt="auto"
+                    camera-orbit="0deg 75deg 2.5m"
+                    min-camera-orbit="auto auto 1m"
+                    max-camera-orbit="auto auto 5m"
+                    field-of-view="45deg"
+                    style="width: 100%; height: 100%; background: transparent;"
+                    alt="AVA Training Unit">
+                    <div slot="poster" class="model-poster">
+                        <div class="poster-spinner"></div>
+                        <span class="orbitron poster-text">SYNCING NEURAL DATA...</span>
+                    </div>
+                </model-viewer>
+            </div>
+
+            <div class="status-header">
+                <h2 class="orbitron">character status</h2>
+            </div>
+
+            <div class="traits-list status-list">
+                <script>
+                    const profileStats = {
+                        health: '{{ profile.health|default:0 }}',
+                        attack: '{{ profile.attack|default:0 }}',
+                        defense: '{{ profile.defense|default:0 }}',
+                        energy: '{{ profile.energy|default:0 }}',
+                        stamina: '{{ profile.stamina|default:0 }}',
+                        resistance: '{{ profile.resistance|default:0 }}',
+                        speed: '{{ profile.speed|default:0 }}',
+                        accuracy: '{{ profile.accuracy|default:0 }}',
+                        intellect: '{{ profile.intellect|default:0 }}',
+                        stealth: '{{ profile.stealth|default:0 }}'
+                    };
+
+                    const traitsList = [
+                        { id: 'health', name: 'Health', icon: 'Health logo PNG image.png' },
+                        { id: 'attack', name: 'Attack', icon: 'Attack logo PNG image.png' },
+                        { id: 'defense', name: 'Defence', icon: 'Defence logo PNG image.png' },
+                        { id: 'energy', name: 'Energy', icon: 'Energy logo 2 PNG image.png' },
+                        { id: 'stamina', name: 'Stamina', icon: 'Stamina logo PNG image.png' },
+                        { id: 'resistance', name: 'Resistance', icon: 'Resistance Logo PNG image.png' },
+                        { id: 'speed', name: 'Speed', icon: 'Speed logo PNG image.png' },
+                        { id: 'accuracy', name: 'Accuracy', icon: 'Accuracy logo PNG image.png' },
+                        { id: 'intellect', name: 'Intellect', icon: 'Intellect PNG image.png' },
+                        { id: 'stealth', name: 'Stealth', icon: 'Stealth Logo PNG image.png' }
+                    ];
+
+                    traitsList.forEach(t => {
+                        const val = parseFloat(profileStats[t.id]) || 0;
+                        document.write(`
+                            <div class="trait-row" data-trait="${t.id}">
+                                <img src="/static/img/${t.icon}" class="trait-icon" alt="${t.name}">
+                                <span class="trait-name">${t.name}</span>
+                                <div class="trait-bar-wrap">
+                                    <div class="trait-fill" style="width:${val}%;"></div>
+                                </div>
+                                <div class="trait-locked-val">
+                                    <span class="val-text">${Math.round(val)}</span>
+                                    <span class="lock-icon" title="Initial Locked Stat">🔒</span>
+                                </div>
+                            </div>
+                        `);
+                    });
+                </script>
+            </div>
+
+            <div class="training-qualifications">
+                <span class="orbitron"><img src="{% static 'img/Training Logo PNG image.png' %}"
+                        style="width: 24px; vertical-align: middle; margin-right: 8px;"> Training Qualifications</span>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-cyan orbitron">Update Character</button>
+                <a href="{% url 'training:arena' %}" class="btn-cyan orbitron">Training Arena</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .character-training-wrap {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #000;
+        border-radius: 40px;
+    }
+
+    .training-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .stats-card {
+        border: 3px solid var(--accent-cyan);
+        border-radius: 24px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: rgba(30, 30, 30, 0.4);
+    }
+
+    .robot-face-frame {
+        width: 100%;
+        aspect-ratio: 1.1;
+        border: 2px solid var(--accent-cyan);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #000;
+        position: relative;
+    }
+
+    /* Model Viewer Poster/Loading State */
+    .model-poster {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 16px;
+        background: radial-gradient(circle at center, rgba(0,243,255,0.08), #000 70%);
+    }
+    .poster-spinner {
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(0,243,255,0.2);
+        border-top-color: #00f3ff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .poster-text {
+        color: var(--accent-cyan);
+        font-size: 0.6rem;
+        text-shadow: 0 0 10px rgba(0,243,255,0.6);
+        letter-spacing: 2px;
+    }
+
+    .status-header h2 {
+        font-size: 0.8rem;
+        color: #fff;
+        margin: 5px 0;
+        text-transform: lowercase;
+    }
+
+    .status-list {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .trait-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .trait-icon {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+    }
+
+    .trait-name {
+        width: 70px;
+        font-size: 0.65rem;
+        color: #fff;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+    }
+
+    .trait-bar-wrap {
+        flex: 1;
+        height: 6px;
+        background: #fff;
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .trait-fill {
+        height: 100%;
+        background: var(--accent-cyan);
+    }
+
+    .trait-locked-val {
+        width: 70px;
+        background: rgba(0, 243, 255, 0.05);
+        border: 1px solid rgba(0, 243, 255, 0.2);
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 4px 8px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: 'Orbitron';
+        box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.05);
+    }
+
+    .lock-icon {
+        font-size: 0.6rem;
+        opacity: 0.6;
+        margin-left: 5px;
+        filter: hue-rotate(180deg) brightness(1.5);
+    }
+
+    .training-qualifications {
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .training-container .btn-cyan {
+        width: 100%;
+        padding: 12px;
+        border-radius: 20px;
+        background: #000;
+        color: #fff;
+        border: 2px solid #00f3ff;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+        text-align: center;
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        transition: all 0.3s ease;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .training-container .btn-cyan:hover {
+        background: rgba(0, 243, 255, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+    }
+
+    .back-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-family: 'Orbitron';
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+</style>
+
+{% block extra_js %}
+<!-- model-viewer is the ONLY 3D dependency needed -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+
+<script>
+    // Load the correct model from profile appearance data
+    (function() {
+        try {
+            const appearance = JSON.parse('{{ profile.appearance_data|safe|default:"{}" }}');
+            const viewer = document.getElementById('training-model-viewer');
+            if (viewer && appearance && appearance.avaturn_url) {
+                viewer.setAttribute('src', appearance.avaturn_url);
+            }
+        } catch(e) {
+            console.warn("Appearance data parse warning:", e);
+        }
+    })();
+
+    // Sync Progress Button
+    async function syncProgress() {
+        const btn = document.querySelector('button.btn-cyan');
+        const originalText = btn.innerText;
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="pulse-cyan">HANDSHAKING...</span>';
+        
+        setTimeout(() => {
+            btn.innerHTML = '<span class="pulse-cyan">ENCRYPTING DATA...</span>';
+            setTimeout(() => {
+                btn.innerHTML = '<span class="pulse-cyan">FINALIZING...</span>';
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerText = "SYNCHRONIZED";
+                    btn.classList.add('connected-mode');
+                    alert("Neural Sync Complete: Unit metrics are synchronized and locked.");
+                    setTimeout(() => { 
+                        btn.innerText = originalText;
+                        btn.classList.remove('connected-mode');
+                    }, 3000);
+                }, 1000);
+            }, 1000);
+        }, 1000);
+    }
+
+    const updateBtn = document.querySelector('button.btn-cyan');
+    if (updateBtn) {
+        updateBtn.innerText = "Sync Unit Progress";
+        updateBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            syncProgress();
+        });
+    }
+</script>
+<style>
+    .pulse-cyan { animation: pulseCyan 1.5s infinite; }
+    @keyframes pulseCyan { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .btn-cyan.connected-mode { border-color: #00ff9d !important; color: #00ff9d !important; box-shadow: 0 0 20px rgba(0,255,157,0.3); }
+</style>
+{% endblock %}
+{% endblock %}

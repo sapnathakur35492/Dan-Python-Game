@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome | The AVA Program</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Splash-specific isolated styles to ensure it takes over screen */
+    body,
+    html {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .hero-splash-container {
+      position: relative;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(0, 243, 255, 0.05) 0%, #000 80%),
+      url("{% static 'img/hallway_bg.png' %}") center/cover no-repeat;
+      z-index: 1;
+    }
+
+    .hero-splash-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      /* Darken bg image */
+      z-index: 2;
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: float-up 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes float-up {
+      0% {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .huge-logo-box {
+      width: 160px;
+      height: 160px;
+      border: 3px solid #00f3ff;
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.2), 0 0 50px rgba(0, 243, 255, 0.4);
+      margin-bottom: 30px;
+      animation: pulse-glow 3s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      0% {
+        box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.2), 0 0 50px rgba(0, 243, 255, 0.2);
+      }
+
+      100% {
+        box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.5), 0 0 80px rgba(0, 243, 255, 0.6);
+      }
+    }
+
+    .huge-logo-text {
+      font-family: 'Inter', sans-serif;
+      color: #00f3ff;
+      font-size: 2.5rem;
+      letter-spacing: 16px;
+      font-weight: 300;
+      margin-right: -16px;
+      text-shadow: 0 0 20px rgba(0, 243, 255, 0.8);
+    }
+
+    .splash-title {
+      font-family: 'Orbitron', sans-serif;
+      color: #fff;
+      font-size: 3.5rem;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .splash-subtitle {
+      font-family: 'Inter', sans-serif;
+      color: #aaa;
+      font-size: 1.2rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      margin-bottom: 50px;
+      max-width: 600px;
+    }
+
+    .btn-enter-terminal {
+      background: #000;
+      color: #fff;
+      border: 2px solid #00f3ff;
+      border-radius: 50px;
+      padding: 20px 60px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-enter-terminal::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: 0.5s;
+    }
+
+    .btn-enter-terminal:hover {
+      background: rgba(0, 243, 255, 0.08);
+      transform: translateY(-5px) scale(1.05);
+      box-shadow: 0 0 40px rgba(0, 243, 255, 0.5);
+    }
+
+    .btn-enter-terminal:hover::after {
+      left: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hero-splash-container">
+    <div class="splash-content">
+      <div class="huge-logo-box">
+        <span class="huge-logo-text">AVA</span>
+      </div>
+      <h1 class="splash-title">THE AVA PROGRAM</h1>
+      <p class="splash-subtitle">Next-Generation AI Combat Training Platform.</p>
+
+      <a href="{% url 'training:home' %}" class="btn-enter-terminal">
+        Initialize Terminal
+      </a>
+    </div>
+  </div>
+</body>
+
+</html>

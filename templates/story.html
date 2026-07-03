@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}AVA Training App — Story{% endblock %}
+
+{% block back_link %}
+{% endblock %}
+
+{% block content %}
+<div class="story-container">
+    <div class="page-header-nav">
+        <a href="{% url 'training:home' %}" class="back-link">
+            <div class="back-circle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+            </div>
+            <span>BACK</span>
+        </a>
+    </div>
+
+    <div class="story-scroll">
+        <!-- Neural Flora -->
+        <div class="story-card full-bg">
+            <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80" alt="Neural Flora">
+        </div>
+
+        <!-- Forest & Robot Grid -->
+        <div class="story-grid">
+            <div class="story-card grid-item taller">
+                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80" alt="Encrypted Forest">
+            </div>
+            <div class="story-card grid-item">
+                <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=400&q=80" alt="Deep Link Woods">
+            </div>
+        </div>
+
+        <!-- AVA Bonding -->
+        <div class="story-card wide">
+            <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80" alt="AVA Bonding">
+        </div>
+    </div>
+</div>
+
+<style>
+    .story-container {
+        max-width: 450px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #000;
+        border-radius: 40px;
+        min-height: 850px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .story-scroll {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        padding-bottom: 50px;
+    }
+
+    .story-card {
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0a0a0a;
+        border: 1px solid #222;
+    }
+
+    .story-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .full-bg {
+        height: 400px;
+    }
+
+    .story-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .grid-item.taller {
+        grid-row: span 2;
+        height: 300px;
+    }
+
+    .grid-item {
+        height: 145px;
+    }
+
+    .wide {
+        height: 250px;
+    }
+
+    .page-header-nav {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 10px;
+    }
+
+    .back-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        text-decoration: none;
+        font-family: 'Orbitron';
+        font-weight: 700;
+    }
+
+    .back-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('revealed');
+            }
+        });
+    }, { threshold: 0.05 });
+
+    document.querySelectorAll('.story-card').forEach(card => {
+        card.classList.add('scroll-hidden');
+        if(card.getBoundingClientRect().top < window.innerHeight) {
+            card.classList.add('revealed');
+        }
+        observer.observe(card);
+    });
+</script>
+
+<style>
+    .scroll-hidden {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .scroll-hidden.revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,728 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AVA Training App{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Google Model Viewer — high-quality 3D rendering with PBR -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    {% block extra_css %}{% endblock %}
+    <!-- CRITICAL INLINE STYLES - Ensures navbar always renders correctly -->
+    <style>
+        /* Reset conflicting old sidebar styles */
+        body.desktop-web-theme .sidebar,
+        body.desktop-web-theme .dashboard-container,
+        body.desktop-web-theme .main-wrapper,
+        body.desktop-web-theme .top-bar,
+        body.desktop-web-theme .scanlines {
+            display: none !important;
+        }
+
+        body.desktop-web-theme {
+            background-color: #030406 !important;
+            color: #e2e8f0 !important;
+            font-family: 'Inter', sans-serif !important;
+            min-height: 100vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Ambient Background Glow */
+        .site-bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.12;
+        }
+
+        .glow-orb.top-right {
+            width: 600px;
+            height: 600px;
+            background: #00f3ff;
+            top: -200px;
+            right: -200px;
+        }
+
+        .glow-orb.bottom-left {
+            width: 800px;
+            height: 800px;
+            background: #bc13fe;
+            bottom: -300px;
+            left: -300px;
+        }
+
+        /* ===== TOP NAVIGATION BAR ===== */
+        .top-navbar {
+            width: 100% !important;
+            height: 72px !important;
+            background: rgba(8, 10, 14, 0.85) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.12) !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+        }
+
+        .nav-container {
+            width: 100% !important;
+            max-width: 1400px !important;
+            height: 100% !important;
+            padding: 0 40px !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            box-sizing: border-box !important;
+        }
+
+        .nav-brand {
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+            text-decoration: none !important;
+        }
+
+        .brand-logo-box {
+            width: 42px !important;
+            height: 42px !important;
+            border: 1.5px solid #00f3ff !important;
+            border-radius: 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: rgba(0, 0, 0, 0.6) !important;
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25), inset 0 0 8px rgba(0, 243, 255, 0.1) !important;
+            flex-shrink: 0 !important;
+        }
+
+        .brand-logo-box span {
+            color: #00f3ff !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.75rem !important;
+            letter-spacing: 4px !important;
+            margin-right: -4px !important;
+            font-weight: 300 !important;
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.6) !important;
+        }
+
+        .brand-text {
+            font-family: 'Orbitron', sans-serif !important;
+            color: #fff !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 1.5px !important;
+        }
+
+        /* Nav Links */
+        .nav-links {
+            display: flex !important;
+            gap: 36px !important;
+            align-items: center !important;
+            list-style: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .nav-link {
+            color: #8892a4 !important;
+            text-decoration: none !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            letter-spacing: 1.2px !important;
+            text-transform: uppercase !important;
+            transition: color 0.3s ease !important;
+            position: relative !important;
+            padding: 8px 0 !important;
+        }
+
+        .nav-link:hover {
+            color: #00f3ff !important;
+        }
+
+        .nav-link.active {
+            color: #00f3ff !important;
+        }
+
+        .nav-link.active::after {
+            content: '' !important;
+            position: absolute !important;
+            bottom: -24px !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 3px !important;
+            background: #00f3ff !important;
+            border-radius: 3px 3px 0 0 !important;
+            box-shadow: 0 -4px 12px rgba(0, 243, 255, 0.5) !important;
+        }
+
+        /* Nav Actions (right side) */
+        .nav-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 16px !important;
+        }
+
+        .user-pill {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            padding: 5px 16px 5px 5px !important;
+            border-radius: 30px !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .user-avatar-sm {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            border: 1.5px solid #00f3ff !important;
+        }
+
+        .user-name-text {
+            font-family: 'Orbitron', sans-serif !important;
+            font-size: 0.78rem !important;
+            color: #fff !important;
+        }
+
+        /* Buttons */
+        .btn-solid-cyan {
+            background: linear-gradient(135deg, #00f3ff 0%, #0099cc 100%) !important;
+            color: #000 !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 18px rgba(0, 243, 255, 0.25) !important;
+        }
+
+        .btn-solid-cyan:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(0, 243, 255, 0.4) !important;
+        }
+
+        .btn-outline-cyan {
+            background: transparent !important;
+            color: #00f3ff !important;
+            border: 1px solid #00f3ff !important;
+            border-radius: 8px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2) !important;
+        }
+
+        .btn-outline-cyan:hover {
+            background: rgba(0, 243, 255, 0.08) !important;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2) !important;
+        }
+
+        /* Interactive Buttons (Outlined: cyan border, black bg, white text) */
+        .btn-interactive {
+            background: #000 !important;
+            color: #fff !important;
+            border: 2px solid #00f3ff !important;
+            border-radius: 25px !important;
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1) !important;
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 12px 24px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+        }
+
+        .btn-interactive:hover {
+            background: rgba(0, 243, 255, 0.1) !important;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4) !important;
+            transform: translateY(-2px) !important;
+            color: #fff !important;
+        }
+
+        .btn-interactive:active {
+            transform: translateY(0) scale(0.96) !important;
+        }
+
+
+        .btn-sm {
+            padding: 10px 20px !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Click Animations */
+        .btn-solid-cyan:active,
+        .btn-outline-cyan:active,
+        .nav-link:active {
+            transform: scale(0.95) !important;
+        }
+
+        /* Toast Notifications */
+        .cyber-toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cyber-toast {
+            background: rgba(8, 10, 14, 0.95);
+            border-left: 4px solid #00f3ff;
+            color: #fff;
+            padding: 16px 24px;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toastSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .btn-lg {
+            padding: 16px 32px !important;
+            font-size: 1.05rem !important;
+        }
+
+        /* ===== MAIN CONTENT AREA ===== */
+        .main-content-area {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .content-container {
+            max-width: 1400px !important;
+            width: 100% !important;
+            margin: 0 auto !important;
+            padding: 50px 40px !important;
+            flex: 1 !important;
+            box-sizing: border-box !important;
+        }
+
+        .animate-fade-in {
+            animation: fadeInDesktop 0.7s ease-out forwards;
+        }
+
+        @keyframes fadeInDesktop {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== FOOTER ===== */
+        .site-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 28px 40px !important;
+            background: rgba(5, 6, 8, 0.9) !important;
+            backdrop-filter: blur(10px) !important;
+        }
+
+        .footer-container {
+            max-width: 1400px !important;
+            margin: 0 auto !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .footer-left {
+            display: flex !important;
+            align-items: center !important;
+            gap: 20px !important;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .footer-logo {
+            width: 70px !important;
+            opacity: 0.7 !important;
+        }
+
+        .footer-text {
+            color: #4a5568 !important;
+            font-size: 0.82rem !important;
+        }
+
+        .footer-right {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            font-family: 'Orbitron', sans-serif !important;
+            font-size: 0.75rem !important;
+            color: #00f3ff !important;
+        }
+
+        .status-dot {
+            width: 8px !important;
+            height: 8px !important;
+            background: #00ff9d !important;
+            border-radius: 50% !important;
+            box-shadow: 0 0 10px #00ff9d !important;
+            display: inline-block !important;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none !important;
+            background: transparent !important;
+            border: none !important;
+            color: #fff !important;
+            cursor: pointer !important;
+            padding: 8px !important;
+            transition: color 0.3s !important;
+        }
+
+        .mobile-menu-btn:hover {
+            color: #00f3ff !important;
+        }
+
+        /* Mobile Dropdown styles */
+        .mobile-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: rgba(8, 9, 12, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 2px solid rgba(0, 243, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
+            padding: 25px 30px;
+            z-index: 999;
+            flex-direction: column;
+            gap: 20px;
+            box-sizing: border-box;
+        }
+
+        .mobile-dropdown-menu.active {
+            display: flex;
+            animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .mobile-nav-link {
+            color: #8892a4 !important;
+            text-decoration: none !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 1rem !important;
+            font-weight: 500 !important;
+            letter-spacing: 1.5px !important;
+            text-transform: uppercase !important;
+            padding: 10px 0 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03) !important;
+            transition: color 0.3s !important;
+            display: block !important;
+        }
+
+        .mobile-nav-link:hover,
+        .mobile-nav-link.active {
+            color: #00f3ff !important;
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.4) !important;
+        }
+
+        .mobile-nav-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .mobile-user-pill {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            background: rgba(255, 255, 255, 0.04) !important;
+            padding: 8px 16px !important;
+            border-radius: 30px !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            width: fit-content !important;
+        }
+
+        @media (max-width: 900px) {
+            .nav-links {
+                display: none !important;
+            }
+
+            .nav-actions {
+                display: none !important;
+            }
+
+            .mobile-menu-btn {
+                display: block !important;
+            }
+
+            .content-container {
+                padding: 30px 20px !important;
+            }
+
+            .nav-container {
+                padding: 0 20px !important;
+            }
+
+            .footer-container {
+                flex-direction: column !important;
+                gap: 15px !important;
+                text-align: center !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="desktop-web-theme">
+    <!-- Immersive Background & Effects -->
+    <div class="site-bg-effects">
+        <div class="glow-orb top-right"></div>
+        <div class="glow-orb bottom-left"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-navbar">
+        <div class="nav-container">
+            <a href="{% url 'training:home' %}" class="nav-brand">
+                <div class="brand-text">AVA TRAINING</div>
+            </a>
+
+            <nav class="nav-links">
+                <a href="{% url 'training:home' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a>
+                <a href="{% url 'training:character_training' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'character_training' %}active{% endif %}">Training</a>
+                <a href="{% url 'training:story' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'story' %}active{% endif %}">Story</a>
+                <a href="{% url 'training:leaderboard' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">Leaderboard</a>
+            </nav>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                <div class="user-pill">
+                    <img src="{% static 'img/photo_5794381847402846087_y.jpg' %}" alt="Avatar" class="user-avatar-sm">
+                    <span class="user-name-text">{{ user.username|upper }}</span>
+                </div>
+                <a href="{% url 'training:logout' %}" class="btn-outline-cyan btn-sm"
+                    style="text-decoration: none;">LOGOUT</a>
+                {% else %}
+                <a href="{% url 'training:login' %}"
+                    style="text-decoration: none; font-family: 'Inter', sans-serif; color: #c8d0dd; font-size: 0.9rem; font-weight: 500; transition: color 0.3s;">Login</a>
+                <button class="btn-interactive btn-sm" id="walletConnectBtn">WALLET CONNECT</button>
+                {% endif %}
+            </div>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div class="mobile-dropdown-menu" id="mobileDropdownMenu">
+            <nav class="mobile-nav-links">
+                <a href="{% url 'training:home' %}"
+                    class="mobile-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Dashboard</a>
+                <a href="{% url 'training:character_training' %}"
+                    class="mobile-nav-link {% if request.resolver_match.url_name == 'character_training' %}active{% endif %}">Training</a>
+                <a href="{% url 'training:story' %}"
+                    class="mobile-nav-link {% if request.resolver_match.url_name == 'story' %}active{% endif %}">Story</a>
+                <a href="{% url 'training:leaderboard' %}"
+                    class="mobile-nav-link {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">Leaderboard</a>
+            </nav>
+            <div class="mobile-nav-actions">
+                {% if user.is_authenticated %}
+                <div class="mobile-user-pill">
+                    <img src="{% static 'img/photo_5794381847402846087_y.jpg' %}" alt="Avatar" class="user-avatar-sm">
+                    <span class="user-name-text" style="font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #fff;">{{ user.username|upper }}</span>
+                </div>
+                <a href="{% url 'training:logout' %}" class="btn-outline-cyan btn-sm"
+                    style="text-decoration: none; text-align: center; display: block; margin-top: 10px;">LOGOUT</a>
+                {% else %}
+                <a href="{% url 'training:login' %}"
+                    style="text-decoration: none; font-family: 'Inter', sans-serif; color: #c8d0dd; font-size: 0.95rem; font-weight: 500; text-align: center; display: block; padding: 10px 0; text-transform: uppercase; letter-spacing: 1px;">Login</a>
+                <button class="btn-interactive btn-sm" id="mobileWalletConnectBtn" style="width: 100%;">WALLET CONNECT</button>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content-area">
+        <div class="content-container animate-fade-in">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <span class="footer-text">© 2026 The AVA Program. All rights reserved.</span>
+            </div>
+            <div class="footer-right">
+                SYSTEM ONLINE <div class="status-dot"></div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toastContainer" class="cyber-toast-container"></div>
+
+    <script>
+        // Global Toast System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'cyber-toast';
+            toast.innerHTML = `
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: ${type === 'success' ? '#00ff9d' : '#00f3ff'}; box-shadow: 0 0 10px ${type === 'success' ? '#00ff9d' : '#00f3ff'};"></div>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = '0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 4000);
+        }
+
+        // Wallet Connect Logic
+        const walletBtn = document.getElementById('walletConnectBtn');
+        if (walletBtn) {
+            walletBtn.addEventListener('click', () => {
+                const originalText = walletBtn.innerText;
+                walletBtn.disabled = true;
+                walletBtn.innerText = 'CONNECTING...';
+                walletBtn.style.opacity = '0.7';
+
+                showToast('AVA PROTOCOL: INITIALIZING WALLET HANDSHAKE...', 'info');
+
+                setTimeout(() => {
+                    showToast('ENCRYPTED CONNECTION ESTABLISHED', 'success');
+                    walletBtn.innerText = 'CONNECTED';
+                    walletBtn.classList.add('connected');
+
+                    setTimeout(() => {
+                        window.location.href = "{% url 'training:login' %}";
+                    }, 1000);
+                }, 2000);
+            });
+        }
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDropdown = document.getElementById('mobileDropdownMenu');
+        if (mobileMenuBtn && mobileDropdown) {
+            mobileMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileDropdown.classList.toggle('active');
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!mobileDropdown.contains(e.target) && e.target !== mobileMenuBtn) {
+                    mobileDropdown.classList.remove('active');
+                }
+            });
+        }
+
+        // Mobile Wallet Connect
+        const mobileWalletBtn = document.getElementById('mobileWalletConnectBtn');
+        if (mobileWalletBtn) {
+            mobileWalletBtn.addEventListener('click', () => {
+                mobileWalletBtn.disabled = true;
+                mobileWalletBtn.innerText = 'CONNECTING...';
+                mobileWalletBtn.style.opacity = '0.7';
+
+                showToast('AVA PROTOCOL: INITIALIZING WALLET HANDSHAKE...', 'info');
+
+                setTimeout(() => {
+                    showToast('ENCRYPTED CONNECTION ESTABLISHED', 'success');
+                    mobileWalletBtn.innerText = 'CONNECTED';
+                    mobileWalletBtn.classList.add('connected');
+
+                    setTimeout(() => {
+                        window.location.href = "{% url 'training:login' %}";
+                    }, 1000);
+                }, 2000);
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
