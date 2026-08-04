@@ -114,6 +114,15 @@ class CharacterCreateView(LoginRequiredMixin, TemplateView):
         from django.conf import settings
         context['avaturn_subdomain'] = getattr(settings, 'AVATURN_SUBDOMAIN', 'demo')
         context['avaturn_api_available'] = bool(getattr(settings, 'AVATURN_API_KEY', ''))
+        male_model = getattr(settings, 'FREE_CHARACTER_MALE', '/static/models/xsquad_male.glb')
+        female_model = getattr(settings, 'FREE_CHARACTER_FEMALE', '/static/models/xsquad_female.glb')
+        from pathlib import Path
+        static_root = Path(settings.BASE_DIR) / 'static' / 'models'
+        female_ready = (static_root / 'xsquad_female.glb').is_file()
+        context['free_character_male'] = male_model
+        context['free_character_female'] = female_model
+        context['free_character_female_ready'] = female_ready
+        context['free_character_model'] = male_model  # legacy
         # Pass existing avatar URL — filter out dead Ready Player Me URLs (shut down Jan 2026)
         profile = self.request.user.profile
         avatar_url = profile.avatar_url or ''
@@ -122,6 +131,7 @@ class CharacterCreateView(LoginRequiredMixin, TemplateView):
             profile.avatar_url = ''
             profile.save(update_fields=['avatar_url'])
         context['existing_avatar_url'] = avatar_url
+        context['existing_avatar_gender'] = profile.avatar_gender or ''
         context['is_initialized'] = profile.is_initialized
         return context
 

@@ -70,8 +70,16 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# ===== AVATURN CONFIGURATION =====
-# Register at https://developer.avaturn.me to get an API key (paid plan required)
-# Without an API key, the system falls back to demo.avaturn.dev (fully functional)
+# ===== FREE START CHARACTERS (XSQUAD) =====
+# model-viewer uses GLB. Male = updated armour-text file (XSQUAD middle.glb).
+# Female path reserved — enable when client sends the female GLB.
+FREE_CHARACTER_MALE = '/static/models/xsquad_male.glb'
+FREE_CHARACTER_FEMALE = '/static/models/xsquad_female.glb'
+FREE_CHARACTER_MALE_ID = 'xsquad_male'
+FREE_CHARACTER_FEMALE_ID = 'xsquad_female'
+# Legacy alias (defaults to male)
+FREE_CHARACTER_MODEL = FREE_CHARACTER_MALE
+
+# ===== AVATURN CONFIGURATION (legacy — free character replaces scan for now) =====
 AVATURN_API_KEY = os.environ.get('AVATURN_API_KEY', '')
 AVATURN_SUBDOMAIN = os.environ.get('AVATURN_SUBDOMAIN', 'demo')  # e.g. 'yourapp'

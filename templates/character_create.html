@@ -3,13 +3,18 @@
 {% block title %}AVA — Character Creation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=10">
 <meta name="csrf" content="{{ csrf_token }}">
 <meta name="save-char-url" content="{% url 'training:api_save_character' %}">
 <meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
 <meta name="select-url" content="{% url 'training:character_select' %}">
 <meta name="avaturn-session-url" content="{% url 'training:api_avaturn_session' %}">
 <meta name="existing-avatar" content="{{ existing_avatar_url|default:'' }}">
+<meta name="existing-gender" content="{{ existing_avatar_gender|default:'' }}">
+<meta name="free-character-male" content="{{ free_character_male }}">
+<meta name="free-character-female" content="{{ free_character_female }}">
+<meta name="free-character-female-ready" content="{% if free_character_female_ready %}1{% else %}0{% endif %}">
+<meta name="free-character-model" content="{{ free_character_model }}">
 {% endblock %}
 
 {% block content %}
@@ -39,17 +44,23 @@
       <div class="generated-badge orbitron" id="s1-badge" style="display:none;">◉ 3D MODEL</div>
     </div>
 
-    <div class="section-label orbitron" id="s1-action-label">GENERATE YOUR AVATAR</div>
-    <div id="avaturn-container" style="display:none; width:100%; height:450px; border-radius:12px; overflow:hidden; border:1px solid var(--cyan); margin-top:10px; margin-bottom:14px; position:relative; background-image:url('/static/img/hallway_bg.png'); background-size:cover; background-position:center;">
-      <iframe id="avaturn-iframe" src="" allow="camera *; microphone *; clipboard-write" style="width:100%; height:100%; border:none; display:block;"></iframe>
-      <!-- HUD Masking Overlays to hide Avaturn branding -->
-      <div style="position:absolute; bottom:0; left:0; width:100px; height:45px; background:linear-gradient(to top right, #000 40%, transparent); pointer-events:none; z-index:10;"></div>
-      <div style="position:absolute; bottom:0; right:0; padding:10px 15px; background:#050608; border-top-left-radius:12px; border-left:1px solid var(--cyan); border-top:1px solid var(--cyan); pointer-events:none; z-index:10; display:flex; align-items:center; justify-content:center;">
-        <!-- Empty HUD corner to mask the Avaturn watermark without using unknown logos -->
-      </div>
+    <div class="section-label orbitron" id="s1-action-label">SELECT START CHARACTER</div>
+    <div class="preset-grid" id="gender-select" style="margin:12px 0 14px;">
+      <button type="button" class="preset-card" id="btn-gender-male" data-gender="male">
+        <div class="preset-icon">♂</div>
+        <div class="preset-name">Male</div>
+        <div class="preset-sub">XSQUAD</div>
+      </button>
+      <button type="button" class="preset-card{% if not free_character_female_ready %} disabled{% endif %}" id="btn-gender-female" data-gender="female"{% if not free_character_female_ready %} disabled aria-disabled="true"{% endif %}>
+        <div class="preset-icon">♀</div>
+        <div class="preset-name">Female</div>
+        <div class="preset-sub">{% if free_character_female_ready %}XSQUAD{% else %}COMING SOON{% endif %}</div>
+      </button>
     </div>
+    <div id="avaturn-container" style="display:none;"></div>
+    <iframe id="avaturn-iframe" src="" style="display:none;"></iframe>
 
-    <button class="btn btn-primary orbitron" id="btn-initiate-scan">◉ INITIATE NEURAL SCAN</button>
+    <button class="btn btn-primary orbitron" id="btn-initiate-scan" disabled>◉ CONFIRM CHARACTER</button>
     <button class="btn btn-outline orbitron" id="btn-step1-next" disabled style="display:none;">CONFIRM & CONTINUE →</button>
   </div>
 
@@ -115,5 +126,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=8"></script>
+<script src="{% static 'js/character_create.js' %}?v=10"></script>
 {% endblock %}

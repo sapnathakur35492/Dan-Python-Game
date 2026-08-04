@@ -4,8 +4,12 @@
   var SAVE_AVT_URL = document.querySelector('meta[name=save-avt-url]').content;
   var SELECT_URL = document.querySelector('meta[name=select-url]').content;
   var EXISTING_URL = (document.querySelector('meta[name=existing-avatar]').content || '').trim();
+  var EXISTING_GENDER = (document.querySelector('meta[name=existing-gender]') || {}).content || '';
 
-  var SESSION_URL = (document.querySelector('meta[name=avaturn-session-url]') || {}).content;
+  var MALE_MODEL = (document.querySelector('meta[name=free-character-male]') || {}).content || '/static/models/xsquad_male.glb';
+  var FEMALE_MODEL = (document.querySelector('meta[name=free-character-female]') || {}).content || '/static/models/xsquad_female.glb';
+  var FEMALE_READY = ((document.querySelector('meta[name=free-character-female-ready]') || {}).content || '0') === '1';
+  var FREE_MODEL = (document.querySelector('meta[name=free-character-model]') || {}).content || MALE_MODEL;
 
   var TRAITS = ['health','attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth'];
   var TRAIT_ICONS = {
@@ -16,41 +20,78 @@
     intellect:'Intellect PNG image.png', stealth:'Stealth Logo PNG image.png'
   };
 
-  var state = { avatarUrl: EXISTING_URL || '', name: '', traits: {} };
+  var state = { avatarUrl: EXISTING_URL || '', gender: EXISTING_GENDER || '', name: '', traits: {} };
   TRAITS.forEach(function(t){ state.traits[t] = 1; });
+
+  function modelForGender(gender){
+    if(gender === 'female') return FEMALE_MODEL;
+    return MALE_MODEL || FREE_MODEL;
+  }
+
+  function avatarIdForGender(gender){
+    return gender === 'female' ? 'xsquad_female' : 'xsquad_male';
+  }
+
+  function selectGender(gender){
+    if(gender === 'female' && !FEMALE_READY) return;
+    state.gender = gender;
+    document.querySelectorAll('#gender-select .preset-card').forEach(function(card){
+      if(card.dataset.gender === gender) card.classList.add('selected');
+      else card.classList.remove('selected');
+    });
+    var btnConfirm = document.getElementById('btn-initiate-scan');
+    if(btnConfirm){
+      btnConfirm.disabled = false;
+      btnConfirm.textContent = gender === 'female'
+        ? '◉ CONFIRM FEMALE CHARACTER'
+        : '◉ CONFIRM MALE CHARACTER';
+    }
+    // Preview selected model before confirm
+    state.avatarUrl = modelForGender(gender);
+    showAvatarPreview();
+  }
 
   if(state.avatarUrl) {
     showAvatarPreview();
-    
+
     // Hide the creation tools to enforce one avatar per account
     var btnScan = document.getElementById('btn-initiate-scan');
     var s1Label = document.getElementById('s1-action-label');
+    var genderSelect = document.getElementById('gender-select');
     var avContainer = document.getElementById('avaturn-container');
     if(btnScan) btnScan.style.display = 'none';
+    if(genderSelect) genderSelect.style.display = 'none';
     if(avContainer) avContainer.style.display = 'none';
     if(s1Label) s1Label.innerHTML = 'AVATAR ALREADY GENERATED <br><span style="font-size:0.5rem; color:#fff;">Please proceed to stats assignment.</span>';
-    
+
     // Auto-advance to the stats screen (Step 2)
     setTimeout(function(){ setStep(2); }, 50);
   }
 
-
-
-  function onAvatarSelected(url){
+  function onAvatarSelected(url, gender){
     state.avatarUrl = url;
-    
+    state.gender = gender || state.gender || 'male';
+
     var avaturnContainer = document.getElementById('avaturn-container');
     if(avaturnContainer) avaturnContainer.style.display = 'none';
-    
+    var btnScanEl = document.getElementById('btn-initiate-scan');
+    if(btnScanEl) btnScanEl.style.display = 'none';
+    var genderSelectEl = document.getElementById('gender-select');
+    if(genderSelectEl) genderSelectEl.style.display = 'none';
+    var s1Label = document.getElementById('s1-action-label');
+    if(s1Label) s1Label.style.display = 'none';
+
     showAvatarPreview();
-    
-    // Save to backend and automatically proceed to next step
+
     fetch(SAVE_AVT_URL, {
       method:'POST',
       headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
-      body:JSON.stringify({avatar_url:url})
+      body:JSON.stringify({
+        avatar_url: url,
+        avatar_id: avatarIdForGender(state.gender),
+        gender: state.gender
+      })
     }).then(function() {
-      // Automatically advance to Step 2 for a seamless experience
       setStep(2);
     }).catch(function(){
       setStep(2);
@@ -67,58 +108,42 @@
     document.getElementById('btn-step1-next').disabled = false;
   }
 
-  // ─── Load model into any model-viewer by id ────────
   function loadModel(viewerId, url){
     var mv = document.getElementById(viewerId);
     if(!mv || !url) return;
     mv.setAttribute('src', url);
-    // Add error handler
     mv.addEventListener('error', function(){
       console.warn('Model load failed for', viewerId, url);
     }, {once: true});
   }
 
-  // ─── INITIATE API SCAN ────────────────────────────
+  // ─── MALE / FEMALE START CHARACTER ─────────────────
   var btnScan = document.getElementById('btn-initiate-scan');
-  var avaturnContainer = document.getElementById('avaturn-container');
-  var avaturnIframe = document.getElementById('avaturn-iframe');
-  
-  if(btnScan) {
-    btnScan.addEventListener('click', function(){
-      btnScan.textContent = 'CONNECTING...';
+  var btnMale = document.getElementById('btn-gender-male');
+  var btnFemale = document.getElementById('btn-gender-female');
+
+  if(btnMale){
+    btnMale.addEventListener('click', function(){ selectGender('male'); });
+  }
+  if(btnFemale){
+    btnFemale.addEventListener('click', function(){ selectGender('female'); });
+  }
+
+  function confirmGenderSelection(){
+    if(!state.gender) return;
+    if(state.gender === 'female' && !FEMALE_READY){
+      alert('Female character is coming soon.');
+      return;
+    }
+    if(btnScan){
+      btnScan.textContent = 'LOADING...';
       btnScan.disabled = true;
-      
-      // Fetch session URL
-      fetch(SESSION_URL, {
-        method: 'GET',
-        headers: {
-          'X-CSRFToken': CSRF,
-          'Accept': 'application/json'
-        }
-      })
-      .then(function(r) { return r.json(); })
-      .then(function(res) {
-        if(res.status === 'success' && res.url) {
-          // Hide placeholder, show iframe
-          document.getElementById('s1-placeholder').style.display = 'none';
-          btnScan.style.display = 'none';
-          document.getElementById('s1-action-label').style.display = 'none';
-          
-          avaturnIframe.src = res.url;
-          avaturnContainer.style.display = 'block';
-        } else {
-          alert('Failed to initialize session.');
-          btnScan.textContent = '◉ INITIATE NEURAL SCAN';
-          btnScan.disabled = false;
-        }
-      })
-      .catch(function(err) {
-        console.error(err);
-        alert('Network error initializing session.');
-        btnScan.textContent = '◉ INITIATE NEURAL SCAN';
-        btnScan.disabled = false;
-      });
-    });
+    }
+    onAvatarSelected(modelForGender(state.gender), state.gender);
+  }
+
+  if(btnScan) {
+    btnScan.addEventListener('click', confirmGenderSelection);
   }
 
   // ─── STEP NAVIGATION ──────────────────────────────
@@ -190,10 +215,9 @@
       var val = parseInt(inp.value);
       if (isNaN(val)) val = 1;
       if(val < 1) { val = 1; inp.value = 1; }
-      
+
       var total = updateTotal();
       if(total > MAX) {
-        // Reduce this input by the excess
         var excess = total - MAX;
         val = val - excess;
         inp.value = val;
@@ -232,7 +256,6 @@
       });
     });
 
-    // Run initial update to set points and width
     updateTotal();
   })();
 
@@ -254,7 +277,13 @@
     btn.textContent = 'INITIALIZING...';
     var payload = {
       name: state.name || 'AVA-'+Date.now().toString(36).toUpperCase(),
-      appearance: { name:state.name, avatarUrl:state.avatarUrl, is_ai_avatar:true, traits:state.traits }
+      appearance: {
+        name: state.name,
+        avatarUrl: state.avatarUrl,
+        gender: state.gender || 'male',
+        is_ai_avatar: false,
+        traits: state.traits
+      }
     };
     fetch(SAVE_CHAR_URL, {method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},body:JSON.stringify(payload)})
     .then(function(r){ return r.json(); })
@@ -273,7 +302,6 @@
   document.getElementById('btn-step2-next').addEventListener('click', function(){ setStep(3); });
   document.getElementById('btn-step3-back').addEventListener('click', function(){ setStep(2); });
   document.getElementById('btn-step3-next').addEventListener('click', function(){
-    // Ensure all empty/invalid inputs are visually set to 1
     var container = document.getElementById('traits-container');
     if (container) {
       container.querySelectorAll('.trait-input').forEach(function(inp){
@@ -285,7 +313,6 @@
           document.getElementById('tf_'+t2).style.width = '1%';
         }
       });
-      // Force update display points
       var total = 0;
       container.querySelectorAll('.trait-input').forEach(function(inp){
         var val = parseInt(inp.value);
@@ -296,8 +323,7 @@
 
     var n = document.getElementById('charName').value.trim();
     if(!n){ alert('Please enter a character designation.'); return; }
-    
-    // Validate traits
+
     var invalidTraits = [];
     TRAITS.forEach(function(t){
       var val = state.traits[t] || 0;
@@ -309,7 +335,7 @@
       alert('The following traits must have a minimum of 1 point: ' + invalidTraits.join(', '));
       return;
     }
-    
+
     var total = 0;
     TRAITS.forEach(function(t){ total += state.traits[t]; });
     if(total > 100){
@@ -323,21 +349,19 @@
   document.getElementById('btn-step4-back').addEventListener('click', function(){ setStep(3); });
   document.getElementById('btn-confirm').addEventListener('click', saveCharacter);
 
-  // Listen for postMessage from external avatar tools
   window.addEventListener('message', function(ev){
     if(!ev.data) return;
     var d = ev.data;
-    
-    // Check for standard Avaturn export event
+
     if(d.source === 'avaturn' && d.eventName === 'v2.avatar.exported' && d.data && d.data.url) {
-      onAvatarSelected(d.data.url);
+      onAvatarSelected(d.data.url, state.gender || 'male');
       return;
     }
-    
+
     var url2 = '';
     if(typeof d === 'string' && (d.indexOf('.glb') !== -1 || d.indexOf('.gltf') !== -1)) url2 = d;
     else if(d.url && typeof d.url === 'string') url2 = d.url;
     else if(d.avatarUrl) url2 = d.avatarUrl;
-    if(url2) onAvatarSelected(url2);
+    if(url2) onAvatarSelected(url2, state.gender || 'male');
   });
 })();

@@ -13,7 +13,7 @@
             <div class="robot-face-frame" id="three-training-container">
                 <model-viewer
                     id="training-model-viewer"
-                    src="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/RiggedFigure/glTF-Binary/RiggedFigure.glb"
+                    src="{% if profile.avatar_url %}{{ profile.avatar_url }}{% else %}{% static 'models/xsquad_male.glb' %}{% endif %}"
                     camera-controls
                     auto-rotate
                     auto-rotate-delay="0"
@@ -285,14 +285,19 @@
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 
 <script>
-    // Load the correct model from profile appearance data
+    // Load the correct model from profile (avatar_url preferred; appearance fallback)
     (function() {
         try {
-            const appearance = JSON.parse('{{ profile.appearance_data|safe|default:"{}" }}');
             const viewer = document.getElementById('training-model-viewer');
-            if (viewer && appearance && appearance.avaturn_url) {
-                viewer.setAttribute('src', appearance.avaturn_url);
+            if (!viewer) return;
+            const profileUrl = '{{ profile.avatar_url|default:""|escapejs }}';
+            if (profileUrl) {
+                viewer.setAttribute('src', profileUrl);
+                return;
             }
+            const appearance = JSON.parse('{{ profile.appearance_data|escapejs|default:"{}" }}');
+            const fallback = (appearance && (appearance.avatarUrl || appearance.avaturn_url)) || '';
+            if (fallback) viewer.setAttribute('src', fallback);
         } catch(e) {
             console.warn("Appearance data parse warning:", e);
         }
