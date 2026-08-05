@@ -30,25 +30,34 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   renderer.shadowMap.enabled = true;
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05080f);
-  scene.fog = new THREE.Fog(0x05080f, 12, 55);
+  scene.background = new THREE.Color(0x0b1524);
+  scene.fog = new THREE.Fog(0x0b1524, 22, 70);
 
   var camera = new THREE.PerspectiveCamera(60, canvas.clientWidth / Math.max(canvas.clientHeight, 1), 0.1, 120);
   camera.position.set(0, 1.6, 6);
 
-  // Key lighting (armour needs real lights)
-  var hemi = new THREE.HemisphereLight(0x9adfff, 0x1a2030, 0.55);
+  // Key lighting (bright ship deck for movement test + dark armour)
+  var ambient = new THREE.AmbientLight(0xffffff, 0.55);
+  scene.add(ambient);
+  var hemi = new THREE.HemisphereLight(0xd7f7ff, 0x3a4558, 1.15);
   scene.add(hemi);
-  var key = new THREE.SpotLight(0xffffff, 2.4, 40, Math.PI / 5, 0.35, 1);
-  key.position.set(2, 6, 4);
+  var key = new THREE.SpotLight(0xffffff, 6.5, 60, Math.PI / 3.2, 0.25, 1);
+  key.position.set(2.5, 7, 5);
+  key.target.position.set(0, 1, 0);
   key.castShadow = true;
   scene.add(key);
-  var fill = new THREE.DirectionalLight(0x66e0ff, 0.85);
-  fill.position.set(-4, 3, -2);
+  scene.add(key.target);
+  var fill = new THREE.DirectionalLight(0xffffff, 1.8);
+  fill.position.set(-5, 5, -2);
   scene.add(fill);
-  var rim = new THREE.PointLight(0x00f3ff, 1.2, 20);
-  rim.position.set(0, 2.5, -3);
+  var rim = new THREE.PointLight(0x66f0ff, 3.2, 35);
+  rim.position.set(0, 2.8, -3);
   scene.add(rim);
+  var top = new THREE.SpotLight(0xffffff, 3.5, 45, Math.PI / 4, 0.45, 1);
+  top.position.set(0, 9, 0);
+  top.target.position.set(0, 0, 0);
+  scene.add(top);
+  scene.add(top.target);
 
   // Player root (capsule collider + optional GLB visual)
   var player = new THREE.Group();
@@ -94,10 +103,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   function buildProceduralShip(tex) {
     setStatus('BUILDING SHIP DECK…');
     var floorMat = new THREE.MeshStandardMaterial({
-      color: 0x121820,
-      metalness: 0.7,
-      roughness: 0.45,
-      map: tex || null
+      color: 0x3a4a5c,
+      metalness: 0.35,
+      roughness: 0.55,
+      map: tex || null,
+      emissive: 0x0a1520,
+      emissiveIntensity: 0.25
     });
     if (tex) {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -105,24 +116,26 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       floorMat.map = tex;
     }
     var wallMat = new THREE.MeshStandardMaterial({
-      color: 0x0c121c,
-      metalness: 0.55,
-      roughness: 0.5,
-      map: tex || null
+      color: 0x2a3848,
+      metalness: 0.4,
+      roughness: 0.55,
+      map: tex || null,
+      emissive: 0x081018,
+      emissiveIntensity: 0.2
     });
     var accentMat = new THREE.MeshStandardMaterial({
       color: 0x00f3ff,
       emissive: 0x00f3ff,
-      emissiveIntensity: 1.8,
+      emissiveIntensity: 2.6,
       metalness: 0.2,
       roughness: 0.3
     });
     var panelMat = new THREE.MeshStandardMaterial({
-      color: 0x152030,
-      metalness: 0.8,
-      roughness: 0.35,
-      emissive: 0x001a22,
-      emissiveIntensity: 0.4
+      color: 0x243040,
+      metalness: 0.55,
+      roughness: 0.4,
+      emissive: 0x003040,
+      emissiveIntensity: 0.55
     });
 
     // Floor + ceiling
@@ -145,7 +158,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     // Remove floor/ceiling from solid collision — only walls with solid flag
     walls = walls.filter(function (w) { return w.solid; });
 
-    // Emissive light strips + bulkheads
+    // Emissive light strips + bulkheads + ceiling lamps
     for (var i = -20; i <= 20; i += 4) {
       var stripL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.2), accentMat);
       stripL.position.set(-3.9, 2.4, i);
@@ -154,6 +167,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       stripR.position.x = 3.9;
       scene.add(stripR);
 
+      var floorStrip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 2.4), accentMat);
+      floorStrip.position.set(0, 0.12, i);
+      scene.add(floorStrip);
+
       var bulk = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 0.25), panelMat);
       bulk.position.set(-3.7, 1.6, i + 2);
       scene.add(bulk);
@@ -161,9 +178,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       bulk2.position.x = 3.7;
       scene.add(bulk2);
 
-      var lamp = new THREE.PointLight(0x00f3ff, 0.55, 8);
+      var lamp = new THREE.PointLight(0xffffff, 1.4, 12);
       lamp.position.set(0, 3.2, i);
       scene.add(lamp);
+      var sideLamp = new THREE.PointLight(0x66e8ff, 0.9, 10);
+      sideLamp.position.set(-3.2, 2.2, i);
+      scene.add(sideLamp);
     }
 
     // Center console props
@@ -309,6 +329,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     getPlayer: function () { return player; },
     getScene: function () { return scene; }
   };
+
+  // Wallet / NFT UI — paste GLB URL or wire Web3 to fire ava:nft-model
+  document.getElementById('roam-wallet')?.addEventListener('click', function () {
+    var btn = document.getElementById('roam-wallet');
+    if (btn) {
+      btn.textContent = 'AWAITING NFT GLB…';
+      setTimeout(function () { btn.textContent = 'CONNECT WALLET / NFT'; }, 2200);
+    }
+    window.dispatchEvent(new CustomEvent('ava:wallet-connect-request', {
+      detail: { context: 'free-roaming', currentUrl: CHARACTER_URL },
+    }));
+    setStatus('WALLET HOOK READY — PASTE NFT .GLB OR CALL AVAFreeRoam.setCharacterUrl');
+  });
+
+  document.getElementById('roam-nft-load')?.addEventListener('click', function () {
+    var input = document.getElementById('roam-nft-url');
+    var url = (input && input.value || '').trim();
+    if (!url) {
+      setStatus('PASTE AN NFT / IPFS .GLB URL FIRST');
+      return;
+    }
+    if (!/\.glb($|\?)/i.test(url) && url.indexOf('ipfs') === -1 && url.indexOf('http') !== 0) {
+      setStatus('URL SHOULD BE A .GLB OR IPFS GATEWAY LINK');
+      return;
+    }
+    window.AVAFreeRoam.setCharacterUrl(url);
+    setStatus('LOADING NFT MODEL…');
+  });
+
+  window.addEventListener('ava:nft-model', function (e) {
+    var url = e && e.detail && e.detail.url;
+    if (url) window.AVAFreeRoam.setCharacterUrl(url);
+  });
 
   // ── Input ──────────────────────────────────────────────
   window.addEventListener('keydown', function (e) {

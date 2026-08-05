@@ -61,7 +61,7 @@
 .roam-hint {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 58px;
   transform: translateX(-50%);
   z-index: 5;
   font-size: 0.42rem;
@@ -78,7 +78,7 @@
   display: none;
   position: absolute;
   left: 18px;
-  bottom: 18px;
+  bottom: 70px;
   z-index: 6;
 }
 .roam-joy-base {
@@ -102,6 +102,48 @@
   box-shadow: 0 0 16px rgba(0,243,255,0.5);
 }
 
+.roam-nft-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 8;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.roam-nft-bar > * { pointer-events: auto; }
+.roam-wallet-btn,
+.roam-nft-load {
+  border: 1px solid rgba(0, 243, 255, 0.55);
+  background: rgba(0, 20, 30, 0.85);
+  color: #00f3ff;
+  font-size: 0.42rem;
+  letter-spacing: 1px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.roam-wallet-btn:hover,
+.roam-nft-load:hover {
+  background: rgba(0, 243, 255, 0.15);
+}
+.roam-nft-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(0, 243, 255, 0.35);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 0.4rem;
+  letter-spacing: 0.5px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  outline: none;
+}
+.roam-nft-input::placeholder { color: rgba(255,255,255,0.35); }
+
 @media (max-width: 800px) {
   .roam-wrap {
     max-width: 450px;
@@ -110,6 +152,13 @@
     border-radius: 24px;
   }
   .roam-joystick { display: block; }
-  .roam-hint { bottom: 140px; font-size: 0.38rem; }
+  .roam-hint { bottom: 118px; font-size: 0.38rem; }
   .roam-status { max-width: 36%; }
+  .roam-nft-bar {
+    left: 10px;
+    right: 10px;
+    bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .roam-nft-input { min-width: 100%; order: 3; }
 }

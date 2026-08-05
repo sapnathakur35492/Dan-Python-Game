@@ -1,6 +1,7 @@
 /**
- * Brighter lighting for <model-viewer> (XSQUAD armour reads nearly black under "neutral").
- * Uses a lit studio HDR + higher exposure, and injects a key spotlight when Three.js scene is reachable.
+ * Brighter lighting for <model-viewer> — XSQUAD dark armour needs a real key spotlight.
+ * Boosts HDR / exposure / commerce tone-mapping and injects key + fill + rim lights
+ * using the same Three.js instance as model-viewer (clone existing lights).
  */
 (function () {
   var HDR =
@@ -20,84 +21,67 @@
     return null;
   }
 
-  function findTHREE(scene) {
-    // Reuse constructors already present on scene objects (THREE is not global with model-viewer CDN)
-    try {
-      var stack = scene.children ? scene.children.slice() : [];
-      while (stack.length) {
-        var obj = stack.pop();
-        if (!obj) continue;
-        if (obj.isLight && obj.constructor && obj.constructor.prototype) {
-          // Prefer any Light class; SpotLight shares THREE namespace via constructor
-          if (typeof obj.constructor === 'function') {
-            var proto = Object.getPrototypeOf(obj);
-            while (proto) {
-              if (proto.constructor && proto.constructor.AmbientLight) {
-                return proto.constructor;
-              }
-              // Walk up — SpotLight/DirectionalLight live on same THREE module
-              proto = Object.getPrototypeOf(proto);
-            }
-          }
-        }
-        if (obj.children && obj.children.length) {
-          for (var c = 0; c < obj.children.length; c++) stack.push(obj.children[c]);
-        }
-      }
-    } catch (e) {}
-    return null;
-  }
-
   function injectLights(mv) {
     if (mv.dataset.spotAdded === '1') return;
     var scene = findScene(mv);
     if (!scene) return;
 
     try {
-      // Create lights using same Three.js module instance as model-viewer scene objects
-      var sample = null;
-      var stack = scene.children.slice();
-      while (stack.length && !sample) {
-        var o = stack.pop();
-        if (o && o.isObject3D && o.constructor) sample = o;
-        if (o && o.children) for (var i = 0; i < o.children.length; i++) stack.push(o.children[i]);
-      }
-      if (!sample) return;
-
-      var THREE_Object = sample.constructor;
-      // Resolve THREE namespace from Object3D → usually sample.constructor is Mesh/Object3D
-      // SpotLight is a sibling export — clone directional if present, else build via scene.add of cloned light
       var existingLight = null;
-      stack = scene.children.slice();
+      var stack = scene.children ? scene.children.slice() : [];
       while (stack.length) {
         var n = stack.pop();
         if (n && n.isLight) {
           existingLight = n;
           break;
         }
-        if (n && n.children) for (var j = 0; j < n.children.length; j++) stack.push(n.children[j]);
+        if (n && n.children) {
+          for (var j = 0; j < n.children.length; j++) stack.push(n.children[j]);
+        }
       }
 
       if (existingLight && typeof existingLight.clone === 'function') {
+        var base = existingLight.intensity || 1;
+
+        // Key spotlight / key light — front-high, strong (Dan request)
         var key = existingLight.clone();
-        key.name = 'ava_key_light';
-        key.intensity = (existingLight.intensity || 1) * 2.5;
-        if ('position' in key) key.position.set(2.5, 4.5, 3.5);
-        if (key.target && key.target.position) key.target.position.set(0, 1, 0);
+        key.name = 'ava_key_spotlight';
+        key.intensity = base * 4.5;
+        if ('position' in key) key.position.set(2.8, 5.5, 4.2);
+        if (key.target && key.target.position) {
+          key.target.position.set(0, 1.1, 0);
+          if (!key.target.parent) scene.add(key.target);
+        }
+        if ('angle' in key) key.angle = Math.PI / 4;
+        if ('penumbra' in key) key.penumbra = 0.4;
+        if ('distance' in key) key.distance = 40;
         key.castShadow = false;
         scene.add(key);
 
+        // Soft fill from camera-left
         var fill = existingLight.clone();
         fill.name = 'ava_fill_light';
-        fill.intensity = (existingLight.intensity || 1) * 1.2;
-        if ('position' in fill) fill.position.set(-3, 2.5, -2);
+        fill.intensity = base * 2.2;
+        if ('position' in fill) fill.position.set(-3.5, 3.2, 1.5);
+        if (fill.target && fill.target.position) {
+          fill.target.position.set(0, 1, 0);
+          if (!fill.target.parent) scene.add(fill.target);
+        }
         scene.add(fill);
 
+        // Rim / back light so silhouette reads on dark armour
         var rim = existingLight.clone();
         rim.name = 'ava_rim_light';
-        rim.intensity = (existingLight.intensity || 1) * 1.4;
-        if ('position' in rim) rim.position.set(0, 3, -4);
+        rim.intensity = base * 2.8;
+        if ('position' in rim) rim.position.set(0, 3.5, -4.5);
         scene.add(rim);
+
+        // Top down bounce
+        var top = existingLight.clone();
+        top.name = 'ava_top_light';
+        top.intensity = base * 1.8;
+        if ('position' in top) top.position.set(0, 7, 0);
+        scene.add(top);
 
         mv.dataset.spotAdded = '1';
         return;
@@ -109,18 +93,22 @@
 
   function enhanceModelViewer(mv) {
     if (!mv || !mv.tagName || mv.tagName.toLowerCase() !== 'model-viewer') return;
+
+    // Always keep surface attrs bright (safe to re-apply)
+    mv.setAttribute('environment-image', HDR);
+    mv.setAttribute('tone-mapping', 'commerce');
+    mv.setAttribute('exposure', '3.4');
+    mv.setAttribute('shadow-intensity', mv.getAttribute('shadow-intensity') || '1.1');
+    mv.setAttribute('shadow-softness', mv.getAttribute('shadow-softness') || '0.85');
+    try {
+      if ('environmentIntensity' in mv) mv.environmentIntensity = 1.35;
+    } catch (e) {}
+
     if (mv.dataset.lightBoost === '1') {
       injectLights(mv);
       return;
     }
     mv.dataset.lightBoost = '1';
-
-    // Brighter studio HDR (neutral is too dark for dark armour)
-    mv.setAttribute('environment-image', HDR);
-    var exp = parseFloat(mv.getAttribute('exposure') || '1');
-    if (!(exp > 2)) mv.setAttribute('exposure', '2.4');
-    if (!mv.getAttribute('shadow-intensity')) mv.setAttribute('shadow-intensity', '1');
-    mv.setAttribute('shadow-softness', mv.getAttribute('shadow-softness') || '0.8');
 
     var onLoad = function () {
       injectLights(mv);
@@ -132,7 +120,6 @@
     if (mv.loaded) onLoad();
     else mv.addEventListener('load', onLoad);
 
-    // If src is set later, re-apply lights on each load
     mv.addEventListener('load', function () {
       mv.dataset.spotAdded = '';
       injectLights(mv);
@@ -151,7 +138,6 @@
     enhanceAll();
   }
 
-  // Catch viewers added/updated after navigation within long-lived pages
   var obs = new MutationObserver(function (mutations) {
     mutations.forEach(function (m) {
       m.addedNodes.forEach(function (node) {
