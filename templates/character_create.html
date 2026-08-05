@@ -3,7 +3,7 @@
 {% block title %}AVA — Character Creation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=14">
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=15">
 <meta name="csrf" content="{{ csrf_token }}">
 <meta name="save-char-url" content="{% url 'training:api_save_character' %}">
 <meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
@@ -50,7 +50,7 @@
             <div class="model-load-fill" id="s1-load-fill" style="width:0%"></div>
           </div>
           <div class="model-load-pct" id="s1-load-pct">0%</div>
-          <div class="model-load-hint">Large file — keep this tab open</div>
+          <div class="model-load-hint">Downloading character model…</div>
         </div>
       </div>
       <div class="model-status orbitron" id="s1-status" style="display:none;"></div>
@@ -62,12 +62,12 @@
       <button type="button" class="preset-card" id="btn-gender-male" data-gender="male">
         <div class="preset-icon">♂</div>
         <div class="preset-name">Male</div>
-        <div class="preset-sub">XSQUAD</div>
+        <div class="preset-sub">{{ free_character_male_label|default:'XSQUAD' }}</div>
       </button>
       <button type="button" class="preset-card{% if not free_character_female_ready %} disabled{% endif %}" id="btn-gender-female" data-gender="female"{% if not free_character_female_ready %} disabled aria-disabled="true"{% endif %}>
         <div class="preset-icon">♀</div>
         <div class="preset-name">Female</div>
-        <div class="preset-sub">{% if free_character_female_ready %}XSQUAD{% else %}COMING SOON{% endif %}</div>
+        <div class="preset-sub">{% if free_character_female_ready %}{{ free_character_female_label|default:'RDX AVA' }}{% else %}COMING SOON{% endif %}</div>
       </button>
     </div>
     <div id="avaturn-container" style="display:none;"></div>
@@ -161,5 +161,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=14"></script>
+<script src="{% static 'js/character_create.js' %}?v=15"></script>
 {% endblock %}

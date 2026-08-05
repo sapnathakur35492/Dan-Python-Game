@@ -74,19 +74,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
 SESSION_SAVE_EVERY_REQUEST = True
 
-# ===== FREE START CHARACTERS (XSQUAD) =====
-# model-viewer uses GLB. Male = updated armour-text file (XSQUAD middle.glb).
-# Female path reserved — enable when client sends the female GLB.
+# ===== FREE START CHARACTERS =====
+# Male: XSQUAD reduced (~17MB web file). Full 311MB kept as xsquad_male_full.glb backup.
+# Female (testing): RDX AVA v2 rigged robot — same rigging path for movement tests.
 FREE_CHARACTER_MALE = '/static/models/xsquad_male.glb'
-FREE_CHARACTER_FEMALE = '/static/models/xsquad_female.glb'
+FREE_CHARACTER_FEMALE = '/static/models/rdx_ava_female.glb'
 FREE_CHARACTER_MALE_ID = 'xsquad_male'
-FREE_CHARACTER_FEMALE_ID = 'xsquad_female'
+FREE_CHARACTER_FEMALE_ID = 'rdx_ava_female'
+FREE_CHARACTER_MALE_LABEL = 'XSQUAD'
+FREE_CHARACTER_FEMALE_LABEL = 'RDX AVA'
 # Legacy alias (defaults to male)
 FREE_CHARACTER_MODEL = FREE_CHARACTER_MALE
 
 # ===== FREE ROAMING (Story → ship explore / movement test) =====
 # Swap FREE_ROAM_ENVIRONMENT to a client ship GLB when provided.
-# Character stays XSQUAD for now; condensed GLB can replace FREE_CHARACTER_MALE later.
 FREE_ROAM_ENVIRONMENT = ''  # e.g. '/static/models/environments/ship_corridor.glb'
 FREE_ROAM_USE_PROCEDURAL_SHIP = True
 

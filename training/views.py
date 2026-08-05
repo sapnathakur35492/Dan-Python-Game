@@ -120,13 +120,20 @@ class CharacterCreateView(LoginRequiredMixin, TemplateView):
         context['avaturn_subdomain'] = getattr(settings, 'AVATURN_SUBDOMAIN', 'demo')
         context['avaturn_api_available'] = bool(getattr(settings, 'AVATURN_API_KEY', ''))
         male_model = getattr(settings, 'FREE_CHARACTER_MALE', '/static/models/xsquad_male.glb')
-        female_model = getattr(settings, 'FREE_CHARACTER_FEMALE', '/static/models/xsquad_female.glb')
+        female_model = getattr(settings, 'FREE_CHARACTER_FEMALE', '/static/models/rdx_ava_female.glb')
         from pathlib import Path
-        static_root = Path(settings.BASE_DIR) / 'static' / 'models'
-        female_ready = (static_root / 'xsquad_female.glb').is_file()
+        def _static_model_exists(url_path):
+            # '/static/models/foo.glb' → BASE_DIR/static/models/foo.glb
+            rel = (url_path or '').lstrip('/')
+            if rel.startswith('static/'):
+                rel = rel[len('static/'):]
+            return (Path(settings.BASE_DIR) / 'static' / rel).is_file()
+        female_ready = _static_model_exists(female_model)
         context['free_character_male'] = male_model
         context['free_character_female'] = female_model
         context['free_character_female_ready'] = female_ready
+        context['free_character_male_label'] = getattr(settings, 'FREE_CHARACTER_MALE_LABEL', 'XSQUAD')
+        context['free_character_female_label'] = getattr(settings, 'FREE_CHARACTER_FEMALE_LABEL', 'RDX AVA')
         context['free_character_model'] = male_model  # legacy
         # Pass existing avatar URL — filter out dead Ready Player Me URLs (shut down Jan 2026)
         profile = self.request.user.profile

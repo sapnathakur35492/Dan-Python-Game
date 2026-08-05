@@ -7,7 +7,7 @@
   var EXISTING_GENDER = (document.querySelector('meta[name=existing-gender]') || {}).content || '';
 
   var MALE_MODEL = (document.querySelector('meta[name=free-character-male]') || {}).content || '/static/models/xsquad_male.glb';
-  var FEMALE_MODEL = (document.querySelector('meta[name=free-character-female]') || {}).content || '/static/models/xsquad_female.glb';
+  var FEMALE_MODEL = (document.querySelector('meta[name=free-character-female]') || {}).content || '/static/models/rdx_ava_female.glb';
   var FEMALE_READY = ((document.querySelector('meta[name=free-character-female-ready]') || {}).content || '0') === '1';
   var FREE_MODEL = (document.querySelector('meta[name=free-character-model]') || {}).content || MALE_MODEL;
 
@@ -29,7 +29,7 @@
   }
 
   function avatarIdForGender(gender){
-    return gender === 'female' ? 'xsquad_female' : 'xsquad_male';
+    return gender === 'female' ? 'rdx_ava_female' : 'xsquad_male';
   }
 
   function selectGender(gender){
@@ -185,7 +185,7 @@
     setLoadProgress('s1', 0, { label: 'DOWNLOADING CHARACTER…' });
     setModelStatus('DOWNLOADING CHARACTER…', '');
     // Bust cache + force reload for stubborn mobile browsers
-    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=13' : '&v=13');
+    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=15' : '&v=15');
     mv.setAttribute('src', url);
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
@@ -200,7 +200,7 @@
     else if(viewerId === 'avatar-viewer-s4') statusTarget = 's4';
     bindModelViewer(mv, statusTarget);
     if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
-    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=13' : '&v=13');
+    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=15' : '&v=15');
     mv.setAttribute('src', finalUrl);
   }
 
