@@ -110,6 +110,7 @@
   function bindModelViewer(mv, statusTarget){
     if(!mv || mv.dataset.bound === '1') return;
     mv.dataset.bound = '1';
+    if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
 
     mv.addEventListener('progress', function(ev){
       var detail = ev.detail || {};
@@ -121,6 +122,7 @@
     });
 
     mv.addEventListener('load', function(){
+      if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
       try { if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal(); } catch(e){}
       if(statusTarget === 's1') setModelStatus('MODEL READY', 'ok');
     });

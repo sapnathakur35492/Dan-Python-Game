@@ -21,14 +21,15 @@
       <div class="char-frame" id="three-char-select-container">
         {% if profile.avatar_url %}
         <model-viewer
-          src="{{ profile.avatar_url }}{% if '?' not in profile.avatar_url %}?v=11{% else %}&v=11{% endif %}"
+          src="{{ profile.avatar_url }}{% if '?' not in profile.avatar_url %}?v=12{% else %}&v=12{% endif %}"
           camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0"
-          shadow-intensity="1.5" shadow-softness="1"
-          environment-image="neutral" exposure="1.2"
+          shadow-intensity="1.2" shadow-softness="0.7"
+          environment-image="https://modelviewer.dev/shared-assets/environments/aircraft_workshop_01_1k.hdr"
+          exposure="2.4"
           interaction-prompt="auto" reveal="auto" loading="eager"
-          style="width:100%;height:100%;pointer-events:auto;background:#050608;"
+          style="width:100%;height:100%;pointer-events:auto;background:#0a0c10;"
           alt="{{ profile.unit_name }} 3D Model">
-          <div slot="poster" class="orbitron" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#00f3ff;font-size:0.55rem;letter-spacing:2px;text-align:center;padding:16px;background:#050608;">
+          <div slot="poster" class="orbitron" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#00f3ff;font-size:0.55rem;letter-spacing:2px;text-align:center;padding:16px;background:#0a0c10;">
             LOADING 3D MODEL…
           </div>
         </model-viewer>
