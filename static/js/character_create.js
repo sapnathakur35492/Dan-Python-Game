@@ -140,12 +140,25 @@
     if(label && opts.label) label.textContent = opts.label;
   }
 
+  function finishModelLoad(mv, statusTarget){
+    if(!mv || mv.dataset.loadDone === '1') return;
+    mv.dataset.loadDone = '1';
+    forceViewerResize(mv);
+    if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
+    try { if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal(); } catch(e){}
+    setLoadProgress(statusTarget, 100, { label: 'MODEL READY' });
+    if(statusTarget === 's1') setModelStatus('MODEL READY', 'ok');
+    setTimeout(function(){ setLoadProgress(statusTarget, 100, { hide: true }); forceViewerResize(mv); }, 250);
+    setTimeout(function(){ forceViewerResize(mv); }, 600);
+  }
+
   function bindModelViewer(mv, statusTarget){
     if(!mv || mv.dataset.bound === '1') return;
     mv.dataset.bound = '1';
     if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
 
     mv.addEventListener('progress', function(ev){
+      if(mv.dataset.loadDone === '1') return;
       var detail = ev.detail || {};
       var total = detail.totalProgress;
       if(typeof total !== 'number') return;
@@ -154,26 +167,59 @@
       if(statusTarget === 's1'){
         setModelStatus('DOWNLOADING… ' + pct + '%', '');
       }
+      // model-viewer can report ~0.98 forever while `loaded` is already true
+      if(mv.loaded || pct >= 99){
+        finishModelLoad(mv, statusTarget);
+      }
     });
 
     mv.addEventListener('load', function(){
-      if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
-      try { if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal(); } catch(e){}
-      setLoadProgress(statusTarget, 100, { label: 'MODEL READY' });
-      setTimeout(function(){ setLoadProgress(statusTarget, 100, { hide: true }); }, 350);
-      if(statusTarget === 's1') setModelStatus('MODEL READY', 'ok');
+      finishModelLoad(mv, statusTarget);
     });
 
     mv.addEventListener('error', function(){
       console.warn('Model load failed', mv.id, mv.getAttribute('src'));
+      mv.dataset.loadDone = '1';
       setLoadProgress(statusTarget, 100, {
         error: true,
         label: 'DOWNLOAD FAILED'
       });
       if(statusTarget === 's1'){
-        setModelStatus('3D MODEL FAILED TO LOAD ON THIS DEVICE — file is very large. Try Wi‑Fi / desktop, or wait for compressed web version.', 'error');
+        setModelStatus('3D MODEL FAILED TO LOAD — try Wi‑Fi / desktop, or refresh.', 'error');
       }
     });
+  }
+
+  function watchModelReady(mv, statusTarget){
+    var tries = 0;
+    var timer = setInterval(function(){
+      tries += 1;
+      if(mv.dataset.loadDone === '1'){ clearInterval(timer); return; }
+      if(mv.loaded){
+        finishModelLoad(mv, statusTarget);
+        clearInterval(timer);
+        return;
+      }
+      if(tries > 120) clearInterval(timer); // ~60s
+    }, 500);
+  }
+
+  function forceViewerResize(mv){
+    if(!mv) return;
+    try {
+      // display:none → block leaves canvas at 1×1 until layout/resize
+      mv.style.width = '100%';
+      if(!mv.style.height) mv.style.height = '340px';
+      void mv.offsetWidth;
+      window.dispatchEvent(new Event('resize'));
+      if(typeof mv.updateFraming === 'function') mv.updateFraming();
+      if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
+      var canvas = mv.shadowRoot && mv.shadowRoot.querySelector('canvas');
+      if(canvas){
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+      }
+    } catch(e){}
   }
 
   function showAvatarPreview(){
@@ -181,14 +227,20 @@
     document.getElementById('s1-placeholder').style.display = 'none';
     var mv = document.getElementById('s1-preview');
     mv.style.display = 'block';
+    mv.style.visibility = 'visible';
+    mv.dataset.loadDone = '';
     bindModelViewer(mv, 's1');
     setLoadProgress('s1', 0, { label: 'DOWNLOADING CHARACTER…' });
     setModelStatus('DOWNLOADING CHARACTER…', '');
     // Bust cache + force reload for stubborn mobile browsers
-    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=15' : '&v=15');
+    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=16' : '&v=16');
     mv.setAttribute('src', url);
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
+    forceViewerResize(mv);
+    setTimeout(function(){ forceViewerResize(mv); }, 100);
+    setTimeout(function(){ forceViewerResize(mv); }, 500);
+    watchModelReady(mv, 's1');
   }
 
   function loadModel(viewerId, url){
@@ -198,10 +250,12 @@
     if(viewerId === 's1-preview') statusTarget = 's1';
     else if(viewerId === 'avatar-viewer-s2') statusTarget = 's2';
     else if(viewerId === 'avatar-viewer-s4') statusTarget = 's4';
+    mv.dataset.loadDone = '';
     bindModelViewer(mv, statusTarget);
     if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
-    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=15' : '&v=15');
+    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=16' : '&v=16');
     mv.setAttribute('src', finalUrl);
+    if(statusTarget) watchModelReady(mv, statusTarget);
   }
 
   // ─── MALE / FEMALE START CHARACTER ─────────────────

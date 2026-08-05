@@ -267,21 +267,25 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       setStatus('NO CHARACTER URL');
       return;
     }
-    setStatus('LOADING XSQUAD…');
+    setStatus('LOADING CHARACTER…');
     var gltfLoader = new GLTFLoader();
     gltfLoader.load(
       url,
       function (gltf) {
         clearCharacterVisual();
         var model = gltf.scene;
-        // Fit character to ~1.8m
+        // Fit character to ~1.8m tall (prefer height axis for humanoids)
         var box = new THREE.Box3().setFromObject(model);
         var size = new THREE.Vector3();
         box.getSize(size);
-        var maxDim = Math.max(size.x, size.y, size.z) || 1;
-        var scale = 1.8 / maxDim;
+        var height = size.y || Math.max(size.x, size.z) || 1;
+        var scale = 1.8 / height;
         model.scale.setScalar(scale);
         box.setFromObject(model);
+        var center = new THREE.Vector3();
+        box.getCenter(center);
+        model.position.x -= center.x;
+        model.position.z -= center.z;
         model.position.y = -box.min.y;
         model.rotation.y = Math.PI; // face forward -Z initially; we rotate player group
         model.traverse(function (o) {
@@ -289,21 +293,29 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
             o.castShadow = true;
             o.receiveShadow = true;
             if (o.material) {
-              o.material.metalness = Math.min(o.material.metalness || 0.5, 0.85);
-              o.material.roughness = Math.max(o.material.roughness || 0.4, 0.25);
-              o.material.envMapIntensity = 1.2;
+              var mats = Array.isArray(o.material) ? o.material : [o.material];
+              mats.forEach(function (mat) {
+                if (!mat) return;
+                if ('metalness' in mat) mat.metalness = Math.min(mat.metalness == null ? 0.5 : mat.metalness, 0.7);
+                if ('roughness' in mat) mat.roughness = Math.max(mat.roughness == null ? 0.45 : mat.roughness, 0.3);
+                if ('envMapIntensity' in mat) mat.envMapIntensity = 1.4;
+                if (mat.color && mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
+                  mat.color.setHex(0x2a3340);
+                }
+                mat.needsUpdate = true;
+              });
             }
           }
         });
         characterRoot.add(model);
         placeholder.visible = false;
-        setStatus('XSQUAD READY — MOVE TO EXPLORE');
+        setStatus('CHARACTER READY — MOVE TO EXPLORE');
       },
       function (xhr) {
         if (xhr.total) {
-          setStatus('XSQUAD ' + Math.round((xhr.loaded / xhr.total) * 100) + '%');
+          setStatus('CHARACTER ' + Math.round((xhr.loaded / xhr.total) * 100) + '%');
         } else {
-          setStatus('LOADING XSQUAD…');
+          setStatus('LOADING CHARACTER…');
         }
       },
       function (err) {

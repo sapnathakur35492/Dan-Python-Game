@@ -40,7 +40,7 @@
         <p class="orbitron">NO AVATAR SELECTED</p>
         <p class="orbitron" style="font-size:.4rem;opacity:.4;">CHOOSE A MODEL BELOW</p>
       </div>
-      <model-viewer id="s1-preview" src="" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" shadow-intensity="1.2" shadow-softness="0.7" environment-image="https://modelviewer.dev/shared-assets/environments/aircraft_workshop_01_1k.hdr" exposure="3.4" tone-mapping="commerce" reveal="auto" loading="eager" style="width:100%;height:340px;display:none;background:#0a0c10;" alt="Avatar Preview">
+      <model-viewer id="s1-preview" src="" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" shadow-intensity="1.2" shadow-softness="0.7" environment-image="https://modelviewer.dev/shared-assets/environments/aircraft_workshop_01_1k.hdr" exposure="3.4" tone-mapping="commerce" reveal="auto" loading="eager" style="width:100%;height:340px;min-height:340px;visibility:hidden;background:#0a0c10;" alt="Avatar Preview">
         <div slot="poster" class="mv-poster orbitron" id="s1-poster">DOWNLOADING CHARACTER…</div>
       </model-viewer>
       <div class="model-load-overlay" id="s1-load-overlay" hidden>
@@ -161,5 +161,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=15"></script>
+<script src="{% static 'js/character_create.js' %}?v=17"></script>
 {% endblock %}
