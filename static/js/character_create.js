@@ -107,6 +107,39 @@
     el.textContent = text;
   }
 
+  function loadOverlayIds(statusTarget){
+    if(statusTarget === 's1') return { overlay:'s1-load-overlay', fill:'s1-load-fill', pct:'s1-load-pct', label:'s1-load-label' };
+    if(statusTarget === 's2') return { overlay:'s2-load-overlay', fill:'s2-load-fill', pct:'s2-load-pct', label:'s2-load-label' };
+    if(statusTarget === 's4') return { overlay:'s4-load-overlay', fill:'s4-load-fill', pct:'s4-load-pct', label:'s4-load-label' };
+    return null;
+  }
+
+  function setLoadProgress(statusTarget, pct, opts){
+    var ids = loadOverlayIds(statusTarget);
+    if(!ids) return;
+    var overlay = document.getElementById(ids.overlay);
+    var fill = document.getElementById(ids.fill);
+    var pctEl = document.getElementById(ids.pct);
+    var label = document.getElementById(ids.label);
+    if(!overlay) return;
+
+    opts = opts || {};
+    if(opts.hide){
+      overlay.hidden = true;
+      overlay.classList.remove('is-error');
+      return;
+    }
+
+    overlay.hidden = false;
+    if(opts.error) overlay.classList.add('is-error');
+    else overlay.classList.remove('is-error');
+
+    var safe = Math.max(0, Math.min(100, Math.round(pct || 0)));
+    if(fill) fill.style.width = safe + '%';
+    if(pctEl) pctEl.textContent = safe + '%';
+    if(label && opts.label) label.textContent = opts.label;
+  }
+
   function bindModelViewer(mv, statusTarget){
     if(!mv || mv.dataset.bound === '1') return;
     mv.dataset.bound = '1';
@@ -115,20 +148,28 @@
     mv.addEventListener('progress', function(ev){
       var detail = ev.detail || {};
       var total = detail.totalProgress;
-      if(typeof total === 'number' && statusTarget === 's1'){
-        var pct = Math.max(0, Math.min(100, Math.round(total * 100)));
-        setModelStatus('LOADING 3D MODEL… ' + pct + '% (large file, wait on mobile)', '');
+      if(typeof total !== 'number') return;
+      var pct = Math.max(0, Math.min(100, Math.round(total * 100)));
+      setLoadProgress(statusTarget, pct, { label: 'DOWNLOADING CHARACTER…' });
+      if(statusTarget === 's1'){
+        setModelStatus('DOWNLOADING… ' + pct + '%', '');
       }
     });
 
     mv.addEventListener('load', function(){
       if(window.AVAEnhanceModelLighting) window.AVAEnhanceModelLighting(mv);
       try { if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal(); } catch(e){}
+      setLoadProgress(statusTarget, 100, { label: 'MODEL READY' });
+      setTimeout(function(){ setLoadProgress(statusTarget, 100, { hide: true }); }, 350);
       if(statusTarget === 's1') setModelStatus('MODEL READY', 'ok');
     });
 
     mv.addEventListener('error', function(){
       console.warn('Model load failed', mv.id, mv.getAttribute('src'));
+      setLoadProgress(statusTarget, 100, {
+        error: true,
+        label: 'DOWNLOAD FAILED'
+      });
       if(statusTarget === 's1'){
         setModelStatus('3D MODEL FAILED TO LOAD ON THIS DEVICE — file is very large. Try Wi‑Fi / desktop, or wait for compressed web version.', 'error');
       }
@@ -141,9 +182,10 @@
     var mv = document.getElementById('s1-preview');
     mv.style.display = 'block';
     bindModelViewer(mv, 's1');
-    setModelStatus('LOADING 3D MODEL… (≈300MB — mobile may take time)', '');
+    setLoadProgress('s1', 0, { label: 'DOWNLOADING CHARACTER…' });
+    setModelStatus('DOWNLOADING CHARACTER…', '');
     // Bust cache + force reload for stubborn mobile browsers
-    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=11' : '&v=11');
+    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=13' : '&v=13');
     mv.setAttribute('src', url);
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
@@ -152,8 +194,13 @@
   function loadModel(viewerId, url){
     var mv = document.getElementById(viewerId);
     if(!mv || !url) return;
-    bindModelViewer(mv, viewerId === 's1-preview' ? 's1' : '');
-    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=11' : '&v=11');
+    var statusTarget = '';
+    if(viewerId === 's1-preview') statusTarget = 's1';
+    else if(viewerId === 'avatar-viewer-s2') statusTarget = 's2';
+    else if(viewerId === 'avatar-viewer-s4') statusTarget = 's4';
+    bindModelViewer(mv, statusTarget);
+    if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
+    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=13' : '&v=13');
     mv.setAttribute('src', finalUrl);
   }
 
