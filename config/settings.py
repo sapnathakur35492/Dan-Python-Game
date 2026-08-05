@@ -70,6 +70,10 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Keep users signed in for 2 weeks by default (Remember access extends to 30 days)
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14
+SESSION_SAVE_EVERY_REQUEST = True
+
 # ===== FREE START CHARACTERS (XSQUAD) =====
 # model-viewer uses GLB. Male = updated armour-text file (XSQUAD middle.glb).
 # Female path reserved — enable when client sends the female GLB.

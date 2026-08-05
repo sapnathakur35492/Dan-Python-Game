@@ -3,7 +3,7 @@
 {% block title %}AVA — Character Creation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=10">
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=11">
 <meta name="csrf" content="{{ csrf_token }}">
 <meta name="save-char-url" content="{% url 'training:api_save_character' %}">
 <meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
@@ -40,7 +40,10 @@
         <p class="orbitron">NO AVATAR SELECTED</p>
         <p class="orbitron" style="font-size:.4rem;opacity:.4;">CHOOSE A MODEL BELOW</p>
       </div>
-      <model-viewer id="s1-preview" src="" camera-controls auto-rotate shadow-intensity="1" environment-image="neutral" exposure="1" style="width:100%;height:340px;display:none;" alt="Avatar Preview"></model-viewer>
+      <model-viewer id="s1-preview" src="" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" shadow-intensity="1" environment-image="neutral" exposure="1.2" reveal="auto" loading="eager" style="width:100%;height:340px;display:none;background:#050608;" alt="Avatar Preview">
+        <div slot="poster" class="mv-poster orbitron" id="s1-poster">LOADING 3D MODEL…</div>
+      </model-viewer>
+      <div class="model-status orbitron" id="s1-status" style="display:none;"></div>
       <div class="generated-badge orbitron" id="s1-badge" style="display:none;">◉ 3D MODEL</div>
     </div>
 
@@ -68,7 +71,9 @@
   <div class="step" id="step-2">
     <div class="step-label orbitron">STEP 02 / 3D PREVIEW</div>
     <div class="avatar-card">
-      <model-viewer id="avatar-viewer-s2" camera-controls auto-rotate shadow-intensity="1.5" environment-image="neutral" exposure="1.1" style="width:100%;height:380px;" alt="3D Avatar"></model-viewer>
+      <model-viewer id="avatar-viewer-s2" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" shadow-intensity="1.5" environment-image="neutral" exposure="1.2" reveal="auto" loading="eager" style="width:100%;height:380px;background:#050608;" alt="3D Avatar">
+        <div slot="poster" class="mv-poster orbitron">LOADING 3D MODEL…</div>
+      </model-viewer>
       <div class="generated-badge orbitron pulse">◉ LIVE 3D</div>
     </div>
     <div class="info-row">
@@ -110,7 +115,9 @@
   <div class="step" id="step-4">
     <div class="step-label orbitron">STEP 04 / INITIALIZATION</div>
     <div class="avatar-card">
-      <model-viewer id="avatar-viewer-s4" camera-controls auto-rotate shadow-intensity="1.5" environment-image="neutral" exposure="1.1" style="width:100%;height:380px;" alt="Final Avatar"></model-viewer>
+      <model-viewer id="avatar-viewer-s4" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="0" shadow-intensity="1.5" environment-image="neutral" exposure="1.2" reveal="auto" loading="eager" style="width:100%;height:380px;background:#050608;" alt="Final Avatar">
+        <div slot="poster" class="mv-poster orbitron">LOADING 3D MODEL…</div>
+      </model-viewer>
       <div class="generated-badge orbitron">TACTICAL PREVIEW</div>
     </div>
     <div class="info-row"><span class="lbl orbitron">DESIGNATION</span><span class="val orbitron" id="s4-name">—</span></div>
@@ -126,5 +133,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=10"></script>
+<script src="{% static 'js/character_create.js' %}?v=11"></script>
 {% endblock %}

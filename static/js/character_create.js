@@ -98,12 +98,51 @@
     });
   }
 
+  function setModelStatus(text, kind){
+    var el = document.getElementById('s1-status');
+    if(!el) return;
+    if(!text){ el.style.display = 'none'; el.textContent = ''; return; }
+    el.style.display = 'block';
+    el.className = 'model-status orbitron' + (kind ? ' ' + kind : '');
+    el.textContent = text;
+  }
+
+  function bindModelViewer(mv, statusTarget){
+    if(!mv || mv.dataset.bound === '1') return;
+    mv.dataset.bound = '1';
+
+    mv.addEventListener('progress', function(ev){
+      var detail = ev.detail || {};
+      var total = detail.totalProgress;
+      if(typeof total === 'number' && statusTarget === 's1'){
+        var pct = Math.max(0, Math.min(100, Math.round(total * 100)));
+        setModelStatus('LOADING 3D MODEL… ' + pct + '% (large file, wait on mobile)', '');
+      }
+    });
+
+    mv.addEventListener('load', function(){
+      try { if(typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal(); } catch(e){}
+      if(statusTarget === 's1') setModelStatus('MODEL READY', 'ok');
+    });
+
+    mv.addEventListener('error', function(){
+      console.warn('Model load failed', mv.id, mv.getAttribute('src'));
+      if(statusTarget === 's1'){
+        setModelStatus('3D MODEL FAILED TO LOAD ON THIS DEVICE — file is very large. Try Wi‑Fi / desktop, or wait for compressed web version.', 'error');
+      }
+    });
+  }
+
   function showAvatarPreview(){
     if(!state.avatarUrl) return;
     document.getElementById('s1-placeholder').style.display = 'none';
     var mv = document.getElementById('s1-preview');
     mv.style.display = 'block';
-    mv.setAttribute('src', state.avatarUrl);
+    bindModelViewer(mv, 's1');
+    setModelStatus('LOADING 3D MODEL… (≈300MB — mobile may take time)', '');
+    // Bust cache + force reload for stubborn mobile browsers
+    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=11' : '&v=11');
+    mv.setAttribute('src', url);
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
   }
@@ -111,10 +150,9 @@
   function loadModel(viewerId, url){
     var mv = document.getElementById(viewerId);
     if(!mv || !url) return;
-    mv.setAttribute('src', url);
-    mv.addEventListener('error', function(){
-      console.warn('Model load failed for', viewerId, url);
-    }, {once: true});
+    bindModelViewer(mv, viewerId === 's1-preview' ? 's1' : '');
+    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=11' : '&v=11');
+    mv.setAttribute('src', finalUrl);
   }
 
   // ─── MALE / FEMALE START CHARACTER ─────────────────

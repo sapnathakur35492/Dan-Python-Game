@@ -45,6 +45,11 @@ class LoginView(View):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+            # Persist session when "Remember access" is checked
+            if request.POST.get('remember_me'):
+                request.session.set_expiry(60 * 60 * 24 * 30)  # 30 days
+            else:
+                request.session.set_expiry(0)  # expire on browser close
             return redirect('training:home')
         return render(request, 'login.html', {'form': form})
 

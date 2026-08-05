@@ -46,11 +46,11 @@ class UserRegisterForm(UserCreationForm):
 
 
 class UserLoginForm(forms.Form):
-    username = forms.CharField(label="Username")
+    username = forms.CharField(label="Username or Email")
     password = forms.CharField(widget=forms.PasswordInput, label="Password")
 
     error_messages = {
-        'invalid_login': "Invalid username or password. Please verify your access codes.",
+        'invalid_login': "Invalid username/email or password. Please verify your access codes.",
         'inactive': "This account is inactive.",
     }
 
@@ -67,16 +67,32 @@ class UserLoginForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        username = cleaned_data.get('username')
+        login_id = (cleaned_data.get('username') or '').strip()
         password = cleaned_data.get('password')
 
-        if username and password:
-            user = authenticate(username=username, password=password)
+        if login_id and password:
+            user = authenticate(username=login_id, password=password)
+            # Allow login with email if username auth failed
+            if user is None and '@' in login_id:
+                try:
+                    matched = User.objects.get(email__iexact=login_id)
+                    user = authenticate(username=matched.username, password=password)
+                except User.DoesNotExist:
+                    user = None
+                except User.MultipleObjectsReturned:
+                    matched = User.objects.filter(email__iexact=login_id).order_by('id').first()
+                    user = authenticate(username=matched.username, password=password) if matched else None
+            if user is None:
+                # Case-insensitive username fallback
+                matched = User.objects.filter(username__iexact=login_id).first()
+                if matched:
+                    user = authenticate(username=matched.username, password=password)
             if user is None:
                 raise forms.ValidationError(self.error_messages['invalid_login'])
             if not user.is_active:
                 raise forms.ValidationError(self.error_messages['inactive'])
             self._user = user
+            cleaned_data['username'] = login_id
 
         return cleaned_data
 

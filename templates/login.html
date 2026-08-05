@@ -47,7 +47,7 @@
 
         <div class="form-options">
           <label class="remember-me">
-            <input type="checkbox"> <span>Remember access</span>
+            <input type="checkbox" name="remember_me" value="1" {% if request.POST.remember_me %}checked{% endif %}> <span>Remember access</span>
           </label>
           <a href="#" class="forgot-link">Recover protocol?</a>
         </div>
