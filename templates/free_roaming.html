@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Free Roaming | Ship Explore{% endblock %}
+
+{% block extra_css %}
+<meta name="roam-character" content="{{ roam_character_url }}">
+<meta name="roam-environment" content="{{ roam_environment_url|default:'' }}">
+<meta name="roam-procedural" content="{% if roam_procedural %}1{% else %}0{% endif %}">
+<meta name="hallway-tex" content="{% static 'img/hallway_bg.png' %}">
+<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="roam-wrap">
+  <div class="roam-hud">
+    <a href="{% url 'training:story' %}" class="roam-back orbitron">← STORY</a>
+    <div class="roam-title orbitron">FREE ROAMING</div>
+    <div class="roam-status orbitron" id="roam-status">BOOTING SHIP DECK…</div>
+  </div>
+
+  <canvas id="roam-canvas"></canvas>
+
+  <div class="roam-hint orbitron" id="roam-hint">
+    WASD / arrows move · drag to look · mobile: joystick
+  </div>
+
+  <div class="roam-joystick" id="roam-joystick" aria-hidden="true">
+    <div class="roam-joy-base">
+      <div class="roam-joy-knob" id="roam-joy-knob"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="{% static 'js/free_roaming.js' %}?v=1"></script>
+{% endblock %}

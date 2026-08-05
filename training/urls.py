@@ -24,6 +24,7 @@ urlpatterns = [
     path('charge/', views.ChargeView.as_view(), name='charge'),
     path('tutorial/', views.TutorialView.as_view(), name='tutorial'),
     path('story/', views.StoryView.as_view(), name='story'),
+    path('story/free-roaming/', views.FreeRoamingView.as_view(), name='free_roaming'),
     path('logout/', views.LogoutView.as_view(), name='logout'),
     
     # API endpoints

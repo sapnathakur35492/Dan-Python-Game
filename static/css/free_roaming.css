@@ -1,0 +1,115 @@
+.roam-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  height: min(78vh, 720px);
+  min-height: 480px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 243, 255, 0.35);
+  background: #02040a;
+  box-shadow: 0 0 40px rgba(0, 243, 255, 0.08);
+}
+
+#roam-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.roam-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.75), transparent);
+  pointer-events: none;
+}
+.roam-hud > * { pointer-events: auto; }
+
+.roam-back {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.65rem;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255,255,255,0.5);
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.roam-title {
+  flex: 1;
+  text-align: center;
+  color: #00f3ff;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+}
+.roam-status {
+  font-size: 0.45rem;
+  color: rgba(255,255,255,0.65);
+  letter-spacing: 1px;
+  max-width: 42%;
+  text-align: right;
+}
+
+.roam-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-size: 0.42rem;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.55);
+  background: rgba(0,0,0,0.45);
+  border: 1px solid rgba(0,243,255,0.25);
+  padding: 6px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.roam-joystick {
+  display: none;
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 6;
+}
+.roam-joy-base {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,243,255,0.45);
+  background: rgba(0,0,0,0.35);
+  position: relative;
+  touch-action: none;
+}
+.roam-joy-knob {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0,243,255,0.85);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 16px rgba(0,243,255,0.5);
+}
+
+@media (max-width: 800px) {
+  .roam-wrap {
+    max-width: 450px;
+    height: 70vh;
+    min-height: 420px;
+    border-radius: 24px;
+  }
+  .roam-joystick { display: block; }
+  .roam-hint { bottom: 140px; font-size: 0.38rem; }
+  .roam-status { max-width: 36%; }
+}

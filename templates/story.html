@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% load static %}
-
 {% block title %}AVA Training App — Story{% endblock %}
 
 {% block back_link %}
@@ -22,6 +21,18 @@
     </div>
 
     <div class="story-scroll">
+        <!-- Free Roaming — ship explore / movement test -->
+        <a href="{% url 'training:free_roaming' %}" class="free-roam-card" id="free-roam-entry">
+            <div class="free-roam-bg" style="background-image:url('{% static 'img/hallway_bg.png' %}');"></div>
+            <div class="free-roam-overlay"></div>
+            <div class="free-roam-content">
+                <div class="free-roam-badge orbitron">SHIP INTERIOR</div>
+                <h2 class="orbitron">Free Roaming</h2>
+                <p>Exploring the ship — movement test environment</p>
+                <span class="free-roam-cta orbitron">ENTER →</span>
+            </div>
+        </a>
+
         <!-- Neural Flora -->
         <div class="story-card full-bg">
             <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80" alt="Neural Flora">
@@ -66,6 +77,72 @@
         padding-bottom: 50px;
     }
 
+    .free-roam-card {
+        position: relative;
+        display: block;
+        height: 220px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 243, 255, 0.45);
+        text-decoration: none;
+        box-shadow: 0 0 24px rgba(0, 243, 255, 0.12);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .free-roam-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 32px rgba(0, 243, 255, 0.28);
+    }
+    .free-roam-bg {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        filter: brightness(0.55) saturate(1.1);
+    }
+    .free-roam-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,20,30,0.85) 100%);
+    }
+    .free-roam-content {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        color: #fff;
+    }
+    .free-roam-badge {
+        align-self: flex-start;
+        font-size: 0.45rem;
+        letter-spacing: 2px;
+        color: #000;
+        background: var(--accent-cyan, #00f3ff);
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+    .free-roam-content h2 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+        color: #fff;
+        text-shadow: 0 0 12px rgba(0,243,255,0.35);
+    }
+    .free-roam-content p {
+        margin: 0 0 12px;
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.7);
+        font-family: Inter, sans-serif;
+    }
+    .free-roam-cta {
+        font-size: 0.7rem;
+        color: var(--accent-cyan, #00f3ff);
+        letter-spacing: 1px;
+    }
+
     .story-card {
         border-radius: 12px;
         overflow: hidden;
@@ -80,9 +157,7 @@
         display: block;
     }
 
-    .full-bg {
-        height: 400px;
-    }
+    .full-bg { height: 400px; }
 
     .story-grid {
         display: grid;
@@ -95,13 +170,8 @@
         height: 300px;
     }
 
-    .grid-item {
-        height: 145px;
-    }
-
-    .wide {
-        height: 250px;
-    }
+    .grid-item { height: 145px; }
+    .wide { height: 250px; }
 
     .page-header-nav {
         width: 100%;
@@ -128,35 +198,28 @@
         align-items: center;
         justify-content: center;
     }
-</style>
-<script>
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-            }
-        });
-    }, { threshold: 0.05 });
 
-    document.querySelectorAll('.story-card').forEach(card => {
-        card.classList.add('scroll-hidden');
-        if(card.getBoundingClientRect().top < window.innerHeight) {
-            card.classList.add('revealed');
-        }
-        observer.observe(card);
-    });
-</script>
-
-<style>
     .scroll-hidden {
         opacity: 0;
         transform: translateY(30px);
         transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-
     .scroll-hidden.revealed {
         opacity: 1;
         transform: translateY(0);
     }
 </style>
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('revealed');
+        });
+    }, { threshold: 0.05 });
+
+    document.querySelectorAll('.story-card, .free-roam-card').forEach(card => {
+        card.classList.add('scroll-hidden');
+        if (card.getBoundingClientRect().top < window.innerHeight) card.classList.add('revealed');
+        observer.observe(card);
+    });
+</script>
 {% endblock %}

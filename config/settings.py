@@ -84,6 +84,15 @@ FREE_CHARACTER_FEMALE_ID = 'xsquad_female'
 # Legacy alias (defaults to male)
 FREE_CHARACTER_MODEL = FREE_CHARACTER_MALE
 
+# ===== FREE ROAMING (Story → ship explore / movement test) =====
+# Swap FREE_ROAM_ENVIRONMENT to a client ship GLB when provided.
+# Character stays XSQUAD for now; condensed GLB can replace FREE_CHARACTER_MALE later.
+FREE_ROAM_ENVIRONMENT = ''  # e.g. '/static/models/environments/ship_corridor.glb'
+FREE_ROAM_USE_PROCEDURAL_SHIP = True
+
+# NFT / wallet hook — client can inject IPFS/NFT GLB URLs into free roam later
+NFT_MODEL_ALLOWED_HOSTS = ['ipfs.io', 'nftstorage.link', 'gateway.pinata.cloud', 'cloudflare-ipfs.com']
+
 # ===== AVATURN CONFIGURATION (legacy — free character replaces scan for now) =====
 AVATURN_API_KEY = os.environ.get('AVATURN_API_KEY', '')
 AVATURN_SUBDOMAIN = os.environ.get('AVATURN_SUBDOMAIN', 'demo')  # e.g. 'yourapp'

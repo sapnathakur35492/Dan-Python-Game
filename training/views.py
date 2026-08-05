@@ -227,6 +227,24 @@ class StoryView(LoginRequiredMixin, TemplateView):
     template_name = 'story.html'
     login_url = 'training:login'
 
+class FreeRoamingView(LoginRequiredMixin, TemplateView):
+    """Story → Free Roaming: ship interior movement test with XSQUAD character."""
+    template_name = 'free_roaming.html'
+    login_url = 'training:login'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        from django.conf import settings
+        profile = self.request.user.profile
+        avatar = (profile.avatar_url or '').strip()
+        if not avatar or 'readyplayer' in avatar or 'rpm' in avatar:
+            avatar = getattr(settings, 'FREE_CHARACTER_MALE', '/static/models/xsquad_male.glb')
+        context['profile'] = profile
+        context['roam_character_url'] = avatar
+        context['roam_environment_url'] = getattr(settings, 'FREE_ROAM_ENVIRONMENT', '') or ''
+        context['roam_procedural'] = getattr(settings, 'FREE_ROAM_USE_PROCEDURAL_SHIP', True)
+        return context
+
 # API VIEWS
 
 @method_decorator(csrf_exempt, name='dispatch')
