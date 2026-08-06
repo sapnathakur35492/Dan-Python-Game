@@ -222,25 +222,46 @@
     } catch(e){}
   }
 
+  var previewLoadToken = 0;
+
+  function clearModelViewerSrc(mv){
+    if(!mv) return;
+    try {
+      mv.dataset.loadDone = '';
+      // Empty src first so model-viewer drops the previous GLB (avoids stacked characters)
+      if('src' in mv) mv.src = '';
+      mv.removeAttribute('src');
+    } catch(e){}
+  }
+
   function showAvatarPreview(){
     if(!state.avatarUrl) return;
     document.getElementById('s1-placeholder').style.display = 'none';
     var mv = document.getElementById('s1-preview');
     mv.style.display = 'block';
     mv.style.visibility = 'visible';
-    mv.dataset.loadDone = '';
     bindModelViewer(mv, 's1');
     setLoadProgress('s1', 0, { label: 'DOWNLOADING CHARACTER…' });
     setModelStatus('DOWNLOADING CHARACTER…', '');
-    // Bust cache + force reload for stubborn mobile browsers
-    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=16' : '&v=16');
-    mv.setAttribute('src', url);
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
+
+    var token = ++previewLoadToken;
+    clearModelViewerSrc(mv);
     forceViewerResize(mv);
-    setTimeout(function(){ forceViewerResize(mv); }, 100);
-    setTimeout(function(){ forceViewerResize(mv); }, 500);
-    watchModelReady(mv, 's1');
+
+    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=18' : '&v=18');
+    // Defer set so previous scene is fully cleared before next GLB mounts
+    setTimeout(function(){
+      if(token !== previewLoadToken) return; // newer gender click won
+      mv.dataset.loadDone = '';
+      if('src' in mv) mv.src = url;
+      else mv.setAttribute('src', url);
+      forceViewerResize(mv);
+      setTimeout(function(){ forceViewerResize(mv); }, 100);
+      setTimeout(function(){ forceViewerResize(mv); }, 500);
+      watchModelReady(mv, 's1');
+    }, 80);
   }
 
   function loadModel(viewerId, url){
@@ -250,12 +271,17 @@
     if(viewerId === 's1-preview') statusTarget = 's1';
     else if(viewerId === 'avatar-viewer-s2') statusTarget = 's2';
     else if(viewerId === 'avatar-viewer-s4') statusTarget = 's4';
-    mv.dataset.loadDone = '';
+    clearModelViewerSrc(mv);
     bindModelViewer(mv, statusTarget);
     if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
-    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=16' : '&v=16');
-    mv.setAttribute('src', finalUrl);
-    if(statusTarget) watchModelReady(mv, statusTarget);
+    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=18' : '&v=18');
+    setTimeout(function(){
+      mv.dataset.loadDone = '';
+      if('src' in mv) mv.src = finalUrl;
+      else mv.setAttribute('src', finalUrl);
+      if(statusTarget) watchModelReady(mv, statusTarget);
+      forceViewerResize(mv);
+    }, 80);
   }
 
   // ─── MALE / FEMALE START CHARACTER ─────────────────
