@@ -222,66 +222,60 @@
     } catch(e){}
   }
 
-  var previewLoadToken = 0;
+  // A model-viewer whose src changes mid-download can finish the old GLB into the
+  // same scene, leaving both characters on screen. Swapping in a fresh element
+  // orphans the in-flight load instead.
+  function recreateViewer(viewerId){
+    var old = document.getElementById(viewerId);
+    if(!old || !old.parentNode) return old;
+    var fresh = old.cloneNode(true);
+    fresh.removeAttribute('src');
+    fresh.removeAttribute('data-bound');
+    fresh.removeAttribute('data-load-done');
+    fresh.removeAttribute('data-light-boost');
+    fresh.removeAttribute('data-spot-added');
+    old.parentNode.replaceChild(fresh, old);
+    return document.getElementById(viewerId);
+  }
 
-  function clearModelViewerSrc(mv){
-    if(!mv) return;
-    try {
-      mv.dataset.loadDone = '';
-      // Empty src first so model-viewer drops the previous GLB (avoids stacked characters)
-      if('src' in mv) mv.src = '';
-      mv.removeAttribute('src');
-    } catch(e){}
+  function versionedUrl(url){
+    return url + (url.indexOf('?') === -1 ? '?v=19' : '&v=19');
+  }
+
+  function startViewerLoad(viewerId, url, statusTarget){
+    var mv = recreateViewer(viewerId);
+    if(!mv) return null;
+    bindModelViewer(mv, statusTarget);
+    if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
+    mv.src = versionedUrl(url);
+    forceViewerResize(mv);
+    setTimeout(function(){ forceViewerResize(mv); }, 100);
+    setTimeout(function(){ forceViewerResize(mv); }, 500);
+    if(statusTarget) watchModelReady(mv, statusTarget);
+    return mv;
   }
 
   function showAvatarPreview(){
     if(!state.avatarUrl) return;
     document.getElementById('s1-placeholder').style.display = 'none';
-    var mv = document.getElementById('s1-preview');
-    mv.style.display = 'block';
-    mv.style.visibility = 'visible';
-    bindModelViewer(mv, 's1');
-    setLoadProgress('s1', 0, { label: 'DOWNLOADING CHARACTER…' });
     setModelStatus('DOWNLOADING CHARACTER…', '');
     document.getElementById('s1-badge').style.display = 'block';
     document.getElementById('btn-step1-next').disabled = false;
 
-    var token = ++previewLoadToken;
-    clearModelViewerSrc(mv);
-    forceViewerResize(mv);
-
-    var url = state.avatarUrl + (state.avatarUrl.indexOf('?') === -1 ? '?v=18' : '&v=18');
-    // Defer set so previous scene is fully cleared before next GLB mounts
-    setTimeout(function(){
-      if(token !== previewLoadToken) return; // newer gender click won
-      mv.dataset.loadDone = '';
-      if('src' in mv) mv.src = url;
-      else mv.setAttribute('src', url);
-      forceViewerResize(mv);
-      setTimeout(function(){ forceViewerResize(mv); }, 100);
-      setTimeout(function(){ forceViewerResize(mv); }, 500);
-      watchModelReady(mv, 's1');
-    }, 80);
+    var mv = startViewerLoad('s1-preview', state.avatarUrl, 's1');
+    if(mv){
+      mv.style.display = 'block';
+      mv.style.visibility = 'visible';
+    }
   }
 
   function loadModel(viewerId, url){
-    var mv = document.getElementById(viewerId);
-    if(!mv || !url) return;
+    if(!url) return;
     var statusTarget = '';
     if(viewerId === 's1-preview') statusTarget = 's1';
     else if(viewerId === 'avatar-viewer-s2') statusTarget = 's2';
     else if(viewerId === 'avatar-viewer-s4') statusTarget = 's4';
-    clearModelViewerSrc(mv);
-    bindModelViewer(mv, statusTarget);
-    if(statusTarget) setLoadProgress(statusTarget, 0, { label: 'DOWNLOADING CHARACTER…' });
-    var finalUrl = url + (url.indexOf('?') === -1 ? '?v=18' : '&v=18');
-    setTimeout(function(){
-      mv.dataset.loadDone = '';
-      if('src' in mv) mv.src = finalUrl;
-      else mv.setAttribute('src', finalUrl);
-      if(statusTarget) watchModelReady(mv, statusTarget);
-      forceViewerResize(mv);
-    }, 80);
+    startViewerLoad(viewerId, url, statusTarget);
   }
 
   // ─── MALE / FEMALE START CHARACTER ─────────────────
