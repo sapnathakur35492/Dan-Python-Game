@@ -3,7 +3,7 @@
 {% block title %}AVA — Character Creation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=20">
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=23">
 <meta name="csrf" content="{{ csrf_token }}">
 <meta name="save-char-url" content="{% url 'training:api_save_character' %}">
 <meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
@@ -113,7 +113,7 @@
     </div>
     <div class="points-box">
       <div class="points-label orbitron">NEURAL POINTS REMAINING</div>
-      <div class="points-num orbitron" id="pts-display">90</div>
+      <div class="points-num orbitron" id="pts-display">89</div>
       <div class="points-warn orbitron" id="pts-warn"></div>
     </div>
 
@@ -161,5 +161,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=20"></script>
+<script src="{% static 'js/character_create.js' %}?v=24"></script>
 {% endblock %}

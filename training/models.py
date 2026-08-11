@@ -11,6 +11,7 @@ class RobotProfile(models.Model):
     # Stats (0-100)
     health = models.PositiveIntegerField(default=100)
     attack = models.PositiveIntegerField(default=75)
+    long_attack = models.PositiveIntegerField(default=50)
     defense = models.PositiveIntegerField(default=60)
     energy = models.PositiveIntegerField(default=80)
     stamina = models.PositiveIntegerField(default=90)

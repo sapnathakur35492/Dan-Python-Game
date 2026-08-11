@@ -146,6 +146,8 @@
 .trait-icon{width:18px;height:18px;object-fit:contain;}
 .trait-name{font-size:.55rem;color:var(--cyan);flex:1;}
 .trait-controls{display:flex;align-items:center;background:rgba(0,243,255,.05);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.trait-pct{font-size:.55rem;color:var(--cyan);opacity:.85;padding:0 2px;line-height:1;}
+.btn-trait-adj{touch-action:none;user-select:none;-webkit-user-select:none;}
 .btn-trait-adj{background:rgba(0,243,255,.1);color:var(--cyan);border:none;padding:4px 10px;font-size:.8rem;cursor:pointer;transition:background .2s;}
 .btn-trait-adj:hover{background:rgba(0,243,255,.3);color:#fff;}
 .trait-input{width:40px;background:transparent;border:none;color:#fff;text-align:center;font-size:.65rem;font-weight:700;outline:none;}

@@ -45,6 +45,7 @@
                     const profileStats = {
                         health: '{{ profile.health|default:0 }}',
                         attack: '{{ profile.attack|default:0 }}',
+                        long_attack: '{{ profile.long_attack|default:0 }}',
                         defense: '{{ profile.defense|default:0 }}',
                         energy: '{{ profile.energy|default:0 }}',
                         stamina: '{{ profile.stamina|default:0 }}',
@@ -54,10 +55,12 @@
                         intellect: '{{ profile.intellect|default:0 }}',
                         stealth: '{{ profile.stealth|default:0 }}'
                     };
+                    const percentTraits = ['long_attack', 'speed', 'accuracy'];
 
                     const traitsList = [
                         { id: 'health', name: 'Health', icon: 'Health logo PNG image.png' },
                         { id: 'attack', name: 'Attack', icon: 'Attack logo PNG image.png' },
+                        { id: 'long_attack', name: 'Long Attack', icon: 'Long attack logo PNG image.png' },
                         { id: 'defense', name: 'Defence', icon: 'Defence logo PNG image.png' },
                         { id: 'energy', name: 'Energy', icon: 'Energy logo 2 PNG image.png' },
                         { id: 'stamina', name: 'Stamina', icon: 'Stamina logo PNG image.png' },
@@ -70,6 +73,7 @@
 
                     traitsList.forEach(t => {
                         const val = parseFloat(profileStats[t.id]) || 0;
+                        const displayVal = percentTraits.includes(t.id) ? `${Math.round(val)}%` : `${Math.round(val)}`;
                         document.write(`
                             <div class="trait-row" data-trait="${t.id}">
                                 <img src="/static/img/${t.icon}" class="trait-icon" alt="${t.name}">
@@ -78,7 +82,7 @@
                                     <div class="trait-fill" style="width:${val}%;"></div>
                                 </div>
                                 <div class="trait-locked-val">
-                                    <span class="val-text">${Math.round(val)}</span>
+                                    <span class="val-text">${displayVal}</span>
                                     <span class="lock-icon" title="Initial Locked Stat">🔒</span>
                                 </div>
                             </div>

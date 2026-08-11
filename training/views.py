@@ -336,12 +336,13 @@ class SaveCharacterAPI(LoginRequiredMixin, View):
                 try:
                     parsed_traits = {k: int(v) for k, v in traits.items()}
                     total_points = sum(parsed_traits.values())
-                    required_traits = ['health','attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth']
+                    required_traits = ['health','attack','long_attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth']
                     all_min_one = all(parsed_traits.get(t, 0) >= 1 for t in required_traits)
                     
                     if total_points <= 100 and all_min_one:
                         profile.health = parsed_traits.get('health', profile.health)
                         profile.attack = parsed_traits.get('attack', profile.attack)
+                        profile.long_attack = parsed_traits.get('long_attack', profile.long_attack)
                         profile.defense = parsed_traits.get('defense', profile.defense)
                         profile.energy = parsed_traits.get('energy', profile.energy)
                         profile.stamina = parsed_traits.get('stamina', profile.stamina)

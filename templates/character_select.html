@@ -62,6 +62,10 @@
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.attack }}%;"></div></div>
           <span class="trait-val">{{ profile.attack|floatformat:0 }}</span>
         </div>
+        <div class="trait-row"><span>Long Attack</span>
+          <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.long_attack }}%;"></div></div>
+          <span class="trait-val">{{ profile.long_attack|floatformat:0 }}%</span>
+        </div>
         <div class="trait-row"><span>Defense</span>
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.defense }}%;"></div></div>
           <span class="trait-val">{{ profile.defense|floatformat:0 }}</span>
@@ -72,7 +76,7 @@
         </div>
         <div class="trait-row"><span>Speed</span>
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.speed }}%;"></div></div>
-          <span class="trait-val">{{ profile.speed|floatformat:0 }}</span>
+          <span class="trait-val">{{ profile.speed|floatformat:0 }}%</span>
         </div>
         <div class="trait-row"><span>Stamina</span>
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.stamina }}%;"></div></div>
@@ -80,7 +84,7 @@
         </div>
         <div class="trait-row"><span>Accuracy</span>
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.accuracy }}%;"></div></div>
-          <span class="trait-val">{{ profile.accuracy|floatformat:0 }}</span>
+          <span class="trait-val">{{ profile.accuracy|floatformat:0 }}%</span>
         </div>
         <div class="trait-row"><span>Intellect</span>
           <div class="trait-bar-wrap"><div class="trait-fill" style="width: {{ profile.intellect }}%;"></div></div>

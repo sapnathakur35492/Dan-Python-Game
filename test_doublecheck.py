@@ -45,8 +45,8 @@ def run_checks():
         'name': 'TEST_PRIME',
         'appearance': {
             'traits': {
-                'health': 10, 'attack': 10, 'defense': 10, 'energy': 10, 'stamina': 10,
-                'resistance': 10, 'speed': 10, 'accuracy': 10, 'intellect': 10, 'stealth': 10
+                'health': 10, 'attack': 10, 'long_attack': 10, 'defense': 10, 'energy': 10, 'stamina': 10,
+                'resistance': 10, 'speed': 10, 'accuracy': 10, 'intellect': 5, 'stealth': 5
             }
         }
     })

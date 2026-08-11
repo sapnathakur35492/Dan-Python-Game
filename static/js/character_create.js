@@ -11,14 +11,31 @@
   var FEMALE_READY = ((document.querySelector('meta[name=free-character-female-ready]') || {}).content || '0') === '1';
   var FREE_MODEL = (document.querySelector('meta[name=free-character-model]') || {}).content || MALE_MODEL;
 
-  var TRAITS = ['health','attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth'];
+  var TRAITS = ['health','attack','long_attack','defense','energy','stamina','resistance','speed','accuracy','intellect','stealth'];
+  var PERCENT_TRAITS = ['long_attack','speed','accuracy'];
   var TRAIT_ICONS = {
     health:'Health logo PNG image.png', attack:'Attack logo PNG image.png',
-    defense:'Defence logo PNG image.png', energy:'Energy logo 2 PNG image.png',
-    stamina:'Stamina logo PNG image.png', resistance:'Resistance Logo PNG image.png',
-    speed:'Speed logo PNG image.png', accuracy:'Accuracy logo PNG image.png',
-    intellect:'Intellect PNG image.png', stealth:'Stealth Logo PNG image.png'
+    long_attack:'Long attack logo PNG image.png', defense:'Defence logo PNG image.png',
+    energy:'Energy logo 2 PNG image.png', stamina:'Stamina logo PNG image.png',
+    resistance:'Resistance Logo PNG image.png', speed:'Speed logo PNG image.png',
+    accuracy:'Accuracy logo PNG image.png', intellect:'Intellect PNG image.png',
+    stealth:'Stealth Logo PNG image.png'
   };
+
+  function traitLabel(t){
+    if(t === 'long_attack') return 'Long Attack';
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function traitStatName(t){
+    if(t === 'long_attack') return 'LONG ATTACK';
+    return t.toUpperCase();
+  }
+
+  function formatTraitValue(t, val){
+    if(PERCENT_TRAITS.indexOf(t) >= 0) return val + '%';
+    return String(val);
+  }
 
   var state = { avatarUrl: EXISTING_URL || '', gender: EXISTING_GENDER || '', name: '', traits: {} };
   TRAITS.forEach(function(t){ state.traits[t] = 1; });
@@ -356,8 +373,9 @@
   (function buildTraits(){
     var c = document.getElementById('traits-container');
     TRAITS.forEach(function(t){
-      var name = t.charAt(0).toUpperCase()+t.slice(1);
+      var name = traitLabel(t);
       var icon = TRAIT_ICONS[t]||'';
+      var pctSuffix = PERCENT_TRAITS.indexOf(t) >= 0 ? '<span class="trait-pct orbitron">%</span>' : '';
       var row = document.createElement('div');
       row.className = 'trait-row';
       row.innerHTML =
@@ -369,6 +387,7 @@
           '<div class="trait-controls">'+
             '<button class="btn-trait-adj minus" data-t="'+t+'">-</button>'+
             '<input type="number" class="trait-input orbitron" id="tv_'+t+'" data-t="'+t+'" value="1" min="1" max="100">'+
+            pctSuffix+
             '<button class="btn-trait-adj plus" data-t="'+t+'">+</button>'+
           '</div>'+
         '</div>'+
@@ -423,18 +442,68 @@
       });
     });
 
-    c.querySelectorAll('.btn-trait-adj').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        var t2 = this.dataset.t;
-        var inp = document.getElementById('tv_'+t2);
-        var val = parseInt(inp.value) || 1;
-        if(this.classList.contains('minus') && val > 1){
-          inp.value = val - 1;
-        } else if(this.classList.contains('plus')){
-          inp.value = val + 1;
+    // Press-and-hold: one tap = ±1; hold to keep adjusting (speeds up)
+    var holdTimer = null;
+    var holdInterval = null;
+    var holdActiveBtn = null;
+
+    function applyAdj(btn){
+      var t2 = btn.dataset.t;
+      var inp = document.getElementById('tv_'+t2);
+      if(!inp) return false;
+      var val = parseInt(inp.value) || 1;
+      if(btn.classList.contains('minus')){
+        if(val <= 1) return false;
+        inp.value = val - 1;
+      } else if(btn.classList.contains('plus')){
+        inp.value = val + 1;
+      } else {
+        return false;
+      }
+      enforceLimitAndVisuals(inp);
+      return true;
+    }
+
+    function stopHold(){
+      if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+      if(holdInterval){ clearTimeout(holdInterval); holdInterval = null; }
+      holdActiveBtn = null;
+    }
+
+    function startHold(btn){
+      stopHold();
+      holdActiveBtn = btn;
+      applyAdj(btn);
+      // After a short delay, keep stepping and accelerate
+      holdTimer = setTimeout(function(){
+        if(holdActiveBtn !== btn) return;
+        var delay = 85;
+        function tick(){
+          if(holdActiveBtn !== btn) return;
+          if(!applyAdj(btn)){ stopHold(); return; }
+          delay = Math.max(30, delay - 5);
+          holdInterval = setTimeout(tick, delay);
         }
-        enforceLimitAndVisuals(inp);
+        holdInterval = setTimeout(tick, delay);
+      }, 350);
+    }
+
+    c.querySelectorAll('.btn-trait-adj').forEach(function(btn){
+      btn.addEventListener('pointerdown', function(ev){
+        if(ev.pointerType === 'mouse' && ev.button !== 0) return;
+        ev.preventDefault();
+        startHold(btn);
       });
+      btn.addEventListener('pointerup', stopHold);
+      btn.addEventListener('pointercancel', stopHold);
+      // Block native click so we don't double-step after pointerup
+      btn.addEventListener('click', function(ev){ ev.preventDefault(); });
+    });
+    // Safety: release if finger/mouse lifts anywhere
+    window.addEventListener('pointerup', stopHold);
+    window.addEventListener('pointercancel', stopHold);
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden) stopHold();
     });
 
     updateTotal();
@@ -446,7 +515,7 @@
     TRAITS.forEach(function(t){
       var cell = document.createElement('div');
       cell.className = 'stat-cell';
-      cell.innerHTML = '<div class="s-name orbitron">'+t.toUpperCase()+'</div><div class="s-val orbitron">'+(state.traits[t]||0)+'</div>';
+      cell.innerHTML = '<div class="s-name orbitron">'+traitStatName(t)+'</div><div class="s-val orbitron">'+formatTraitValue(t, state.traits[t]||0)+'</div>';
       g.appendChild(cell);
     });
   }
