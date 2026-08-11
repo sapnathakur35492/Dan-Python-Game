@@ -120,6 +120,19 @@
 .divider-line{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:6px 0;}
 .step-btns{display:flex;gap:8px;}
 .step-btns .btn{flex:1;}
+@media (max-width: 800px) {
+  .cc-wrap{padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px));}
+  .step-btns{
+    position:sticky;
+    bottom:0;
+    z-index:12;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.88) 28%, #000 100%);
+    padding:10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    margin-top:6px;
+  }
+  .step-btns .btn{min-height:48px;font-size:.58rem;}
+  #btn-step1-next{margin-top:4px;}
+}
 .alt-options{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
 
 /* Info row */

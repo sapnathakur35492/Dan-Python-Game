@@ -3,7 +3,7 @@
 {% block title %}AVA — Character Creation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=15">
+<link rel="stylesheet" href="{% static 'css/character_create.css' %}?v=20">
 <meta name="csrf" content="{{ csrf_token }}">
 <meta name="save-char-url" content="{% url 'training:api_save_character' %}">
 <meta name="save-avt-url" content="{% url 'training:api_save_avatar' %}">
@@ -161,5 +161,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/character_create.js' %}?v=19"></script>
+<script src="{% static 'js/character_create.js' %}?v=20"></script>
 {% endblock %}

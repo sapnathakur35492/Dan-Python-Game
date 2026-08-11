@@ -51,20 +51,37 @@
     showAvatarPreview();
   }
 
-  if(state.avatarUrl) {
-    showAvatarPreview();
+  function hasSavedAvatar(){
+    return !!(state.avatarUrl && String(state.avatarUrl).trim());
+  }
 
-    // Hide the creation tools to enforce one avatar per account
+  function syncStep1Navigation(){
+    var btnNext = document.getElementById('btn-step1-next');
     var btnScan = document.getElementById('btn-initiate-scan');
-    var s1Label = document.getElementById('s1-action-label');
     var genderSelect = document.getElementById('gender-select');
+    var s1Label = document.getElementById('s1-action-label');
     var avContainer = document.getElementById('avaturn-container');
+
+    if(!hasSavedAvatar()) return;
+
     if(btnScan) btnScan.style.display = 'none';
     if(genderSelect) genderSelect.style.display = 'none';
     if(avContainer) avContainer.style.display = 'none';
-    if(s1Label) s1Label.innerHTML = 'AVATAR ALREADY GENERATED <br><span style="font-size:0.5rem; color:#fff;">Please proceed to stats assignment.</span>';
+    if(s1Label){
+      s1Label.style.display = 'block';
+      s1Label.innerHTML = 'AVATAR ALREADY GENERATED <br><span style="font-size:0.5rem; color:#fff;">Please proceed to stats assignment.</span>';
+    }
+    if(btnNext){
+      btnNext.style.display = 'block';
+      btnNext.disabled = false;
+      btnNext.textContent = 'SET ATTRIBUTES →';
+    }
+  }
 
-    // Auto-advance to the stats screen (Step 2)
+  if(state.avatarUrl) {
+    showAvatarPreview();
+    syncStep1Navigation();
+    // Auto-advance returning users to attributes (Step 2)
     setTimeout(function(){ setStep(2); }, 50);
   }
 
@@ -316,6 +333,9 @@
       if(i===n){ pd.classList.add('active'); pd.classList.remove('done'); }
       else if(i<n){ pd.classList.remove('active'); pd.classList.add('done'); }
       else { pd.classList.remove('active'); pd.classList.remove('done'); }
+    }
+    if(n===1){
+      syncStep1Navigation();
     }
     if(n===2){
       loadModel('avatar-viewer-s2', state.avatarUrl);
