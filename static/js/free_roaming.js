@@ -611,7 +611,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
     if (joy.active) {
-      forward += joy.y;
+      // joy.y is negative when stick is pushed up — negate so up matches W / forward (-Z)
+      forward += -joy.y;
       strafe += joy.x;
     }
 
