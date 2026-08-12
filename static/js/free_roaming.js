@@ -377,8 +377,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     }
     setStatus('LOADING CHARACTER…');
     var gltfLoader = new GLTFLoader();
+    var loadUrl = url + (url.indexOf('?') === -1 ? '?v=6' : '&v=6');
     gltfLoader.load(
-      url,
+      loadUrl,
       function (gltf) {
         clearCharacterVisual();
         var model = gltf.scene;
@@ -453,7 +454,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     },
     getCharacterUrl: function () { return CHARACTER_URL; },
     getPlayer: function () { return player; },
-    getScene: function () { return scene; }
+    getScene: function () { return scene; },
+    // Test / debug helpers
+    getMoveSpeed: function () { return moveSpeed; },
+    getLocomotion: function () { return activeLocomotion; },
+    setKey: function (code, down) { keys[code] = !!down; }
   };
 
   // Wallet / NFT UI — paste GLB URL or wire Web3 to fire ava:nft-model
@@ -492,9 +497,21 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   // ── Input ──────────────────────────────────────────────
   window.addEventListener('keydown', function (e) {
     keys[e.code] = true;
+    // Some browsers / synthetic events only set key for Shift
+    if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      keys['ShiftLeft'] = true;
+    }
   });
   window.addEventListener('keyup', function (e) {
     keys[e.code] = false;
+    if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+      keys['ShiftLeft'] = false;
+      keys['ShiftRight'] = false;
+    }
+  });
+  // Blur / tab switch: clear stuck keys
+  window.addEventListener('blur', function () {
+    Object.keys(keys).forEach(function (k) { keys[k] = false; });
   });
 
   var dragging = false;
