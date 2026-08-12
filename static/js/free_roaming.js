@@ -611,7 +611,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
     if (joy.active) {
-      forward += -joy.y;
+      forward += joy.y;
       strafe += joy.x;
     }
 
