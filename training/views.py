@@ -243,11 +243,15 @@ class FreeRoamingView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         from django.conf import settings
         profile = self.request.user.profile
+        # Prefer animated locomotion rig for smooth walk/run (Dan RPG pack).
+        # NFT/skinned avatars can still be injected via AVAFreeRoam.setCharacterUrl.
+        locomotion = getattr(settings, 'FREE_ROAM_LOCOMOTION_MODEL', '') or ''
         avatar = (profile.avatar_url or '').strip()
         if not avatar or 'readyplayer' in avatar or 'rpm' in avatar:
             avatar = getattr(settings, 'FREE_CHARACTER_MALE', '/static/models/xsquad_male.glb')
         context['profile'] = profile
-        context['roam_character_url'] = avatar
+        context['roam_character_url'] = locomotion or avatar
+        context['roam_visual_avatar_url'] = avatar
         context['roam_environment_url'] = getattr(settings, 'FREE_ROAM_ENVIRONMENT', '') or ''
         context['roam_procedural'] = getattr(settings, 'FREE_ROAM_USE_PROCEDURAL_SHIP', True)
         return context

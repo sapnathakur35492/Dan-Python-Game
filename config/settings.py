@@ -90,6 +90,9 @@ FREE_CHARACTER_MODEL = FREE_CHARACTER_MALE
 # Swap FREE_ROAM_ENVIRONMENT to a client ship GLB when provided.
 FREE_ROAM_ENVIRONMENT = ''  # e.g. '/static/models/environments/ship_corridor.glb'
 FREE_ROAM_USE_PROCEDURAL_SHIP = True
+# Animated locomotion rig (Dan RPG pack). XSQUAD/RDX preview meshes are currently
+# unskinned — Free Roam uses this pack for Idle/Run/Sprint until skinned chars arrive.
+FREE_ROAM_LOCOMOTION_MODEL = '/static/models/animations/rpg_unarmed.glb'
 
 # NFT / wallet hook — client can inject IPFS/NFT GLB URLs into free roam later
 NFT_MODEL_ALLOWED_HOSTS = ['ipfs.io', 'nftstorage.link', 'gateway.pinata.cloud', 'cloudflare-ipfs.com']

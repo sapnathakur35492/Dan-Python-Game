@@ -4,10 +4,11 @@
 
 {% block extra_css %}
 <meta name="roam-character" content="{{ roam_character_url }}">
+<meta name="roam-visual-avatar" content="{{ roam_visual_avatar_url|default:'' }}">
 <meta name="roam-environment" content="{{ roam_environment_url|default:'' }}">
 <meta name="roam-procedural" content="{% if roam_procedural %}1{% else %}0{% endif %}">
 <meta name="hallway-tex" content="{% static 'img/hallway_bg.png' %}">
-<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
@@ -21,7 +22,7 @@
   <canvas id="roam-canvas"></canvas>
 
   <div class="roam-hint orbitron" id="roam-hint">
-    WASD / arrows move · drag to look · mobile: joystick
+    WASD / arrows move · Shift sprint · drag look · mobile: joystick
   </div>
 
   <div class="roam-joystick" id="roam-joystick" aria-hidden="true">
@@ -48,5 +49,5 @@
   }
 }
 </script>
-<script type="module" src="{% static 'js/free_roaming.js' %}?v=4"></script>
+<script type="module" src="{% static 'js/free_roaming.js' %}?v=5"></script>
 {% endblock %}

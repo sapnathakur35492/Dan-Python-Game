@@ -1,8 +1,8 @@
 /**
  * Free Roaming — ship deck movement test.
  * - Procedural ship corridor (replaceable later via FREE_ROAM_ENVIRONMENT GLB)
- * - XSQUAD character GLB (kept in place; condensed version can swap later)
- * - WASD / arrows + mobile joystick
+ * - Animated locomotion (Dan RPG Idle/Run/Sprint pack) until skinned XSQUAD arrives
+ * - WASD / arrows + Shift sprint + mobile joystick
  * - window.AVAFreeRoam.setCharacterUrl(url) for future wallet/NFT GLB injection
  */
 import * as THREE from 'three';
@@ -13,7 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   var statusEl = document.getElementById('roam-status');
   if (!canvas) return;
 
-  var CHARACTER_URL = (document.querySelector('meta[name=roam-character]') || {}).content || '/static/models/xsquad_male.glb';
+  var CHARACTER_URL = (document.querySelector('meta[name=roam-character]') || {}).content || '/static/models/animations/rpg_unarmed.glb';
   var ENV_URL = (document.querySelector('meta[name=roam-environment]') || {}).content || '';
   var USE_PROCEDURAL = ((document.querySelector('meta[name=roam-procedural]') || {}).content || '1') === '1';
   var HALLWAY_TEX = (document.querySelector('meta[name=hallway-tex]') || {}).content || '/static/img/hallway_bg.png';
@@ -79,8 +79,21 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   var keys = Object.create(null);
   var joy = { x: 0, y: 0, active: false };
   var walls = []; // {minX,maxX,minZ,maxZ}
-  var SPEED = 4.2;
   var clock = new THREE.Clock();
+
+  // Smooth locomotion
+  var WALK_SPEED = 2.4;
+  var RUN_SPEED = 4.6;
+  var SPRINT_SPEED = 7.0;
+  var ACCEL = 10.0;
+  var DECEL = 12.0;
+  var TURN_SMOOTH = 10.0;
+  var moveSpeed = 0;
+  var facingYaw = 0;
+  var mixer = null;
+  var actions = {};
+  var activeLocomotion = '';
+  var fadeSec = 0.22;
 
   // ── Procedural ship corridor ───────────────────────────
   function addWallBox(x, y, z, w, h, d, mat) {
@@ -260,6 +273,101 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       var c = characterRoot.children.pop();
       characterRoot.remove(c);
     }
+    if (mixer) {
+      mixer.stopAllAction();
+      mixer = null;
+    }
+    actions = {};
+    activeLocomotion = '';
+  }
+
+  function findClip(gltf, names) {
+    var list = gltf.animations || [];
+    for (var i = 0; i < names.length; i++) {
+      var want = names[i].toLowerCase();
+      for (var j = 0; j < list.length; j++) {
+        var n = (list[j].name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        var w = want.replace(/[^a-z0-9]/g, '');
+        if (n === w || n.indexOf(w) >= 0) return list[j];
+      }
+    }
+    return null;
+  }
+
+  function setupLocomotion(gltf) {
+    mixer = null;
+    actions = {};
+    activeLocomotion = '';
+    if (!gltf.animations || !gltf.animations.length) return false;
+
+    mixer = new THREE.AnimationMixer(gltf.scene);
+    var idleClip = findClip(gltf, ['UnarmedIdle', 'Idle']);
+    var runClip = findClip(gltf, ['UnarmedRunForward', 'RunForward', 'Run']);
+    var sprintClip = findClip(gltf, ['UnarmedSprint', 'Sprint']);
+    var walkClip = findClip(gltf, ['UnarmedWalkInjured', 'Walk']);
+
+    if (idleClip) actions.idle = mixer.clipAction(idleClip);
+    if (walkClip) actions.walk = mixer.clipAction(walkClip);
+    if (runClip) actions.run = mixer.clipAction(runClip);
+    if (sprintClip) actions.sprint = mixer.clipAction(sprintClip);
+
+    Object.keys(actions).forEach(function (k) {
+      actions[k].enabled = true;
+      actions[k].setEffectiveTimeScale(1);
+      actions[k].setEffectiveWeight(1);
+      actions[k].clampWhenFinished = false;
+      if (k === 'idle' || k === 'walk' || k === 'run' || k === 'sprint') {
+        actions[k].setLoop(THREE.LoopRepeat, Infinity);
+      }
+    });
+
+    if (actions.idle) {
+      actions.idle.play();
+      activeLocomotion = 'idle';
+    } else if (actions.run) {
+      actions.run.play();
+      activeLocomotion = 'run';
+    }
+    return !!(actions.idle || actions.run || actions.sprint);
+  }
+
+  function playLocomotion(name) {
+    if (!mixer || !actions[name] || activeLocomotion === name) return;
+    var next = actions[name];
+    var prev = actions[activeLocomotion];
+    next.reset();
+    next.setEffectiveWeight(1);
+    next.play();
+    if (prev && prev !== next) {
+      prev.crossFadeTo(next, fadeSec, false);
+    }
+    activeLocomotion = name;
+  }
+
+  function updateLocomotionAnim(inputMag, sprinting) {
+    if (!mixer) return;
+    if (inputMag < 0.08) {
+      playLocomotion(actions.idle ? 'idle' : (actions.run ? 'run' : ''));
+      if (actions.idle) actions.idle.setEffectiveTimeScale(1);
+      return;
+    }
+    if (sprinting && actions.sprint) {
+      playLocomotion('sprint');
+      actions.sprint.setEffectiveTimeScale(1);
+      return;
+    }
+    if (inputMag < 0.45 && actions.walk) {
+      playLocomotion('walk');
+      actions.walk.setEffectiveTimeScale(0.95 + inputMag * 0.4);
+      return;
+    }
+    if (actions.run) {
+      playLocomotion('run');
+      // Stick magnitude scales run pace for smoother feel
+      actions.run.setEffectiveTimeScale(0.85 + inputMag * 0.35);
+      return;
+    }
+    if (actions.walk) playLocomotion('walk');
   }
 
   function loadCharacter(url) {
@@ -309,7 +417,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         });
         characterRoot.add(model);
         placeholder.visible = false;
-        setStatus('CHARACTER READY — MOVE TO EXPLORE');
+
+        var hasAnim = setupLocomotion(gltf);
+        if (hasAnim) {
+          setStatus('LOCOMOTION READY — MOVE TO WALK / RUN');
+        } else {
+          setStatus('CHARACTER READY — (NO SKELETON ANIMS ON THIS GLB)');
+        }
       },
       function (xhr) {
         if (xhr.total) {
@@ -485,19 +599,42 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     }
 
     var len = Math.hypot(forward, strafe);
-    if (len > 1) { forward /= len; strafe /= len; }
+    if (len > 1) { forward /= len; strafe /= len; len = 1; }
 
-    if (forward || strafe) {
+    var sprinting = !!(keys['ShiftLeft'] || keys['ShiftRight']) && len > 0.15;
+    var target = 0;
+    if (len > 0.08) {
+      if (sprinting) target = SPRINT_SPEED;
+      else if (len < 0.45) target = WALK_SPEED * (0.55 + len);
+      else target = RUN_SPEED * (0.75 + len * 0.25);
+    }
+
+    // Smooth accel / decel (no slidey start/stop)
+    var rate = target > moveSpeed ? ACCEL : DECEL;
+    if (moveSpeed < target) moveSpeed = Math.min(target, moveSpeed + rate * dt);
+    else moveSpeed = Math.max(target, moveSpeed - rate * dt);
+
+    if (len > 0.08 && moveSpeed > 0.05) {
       var sin = Math.sin(yaw);
       var cos = Math.cos(yaw);
-      var dx = (forward * sin + strafe * cos) * SPEED * dt;
-      var dz = (forward * -cos + strafe * sin) * SPEED * dt;
+      var dx = (forward * sin + strafe * cos) * moveSpeed * dt;
+      var dz = (forward * -cos + strafe * sin) * moveSpeed * dt;
       var nx = player.position.x + dx;
       var nz = player.position.z + dz;
       if (!collides(nx, player.position.z)) player.position.x = nx;
       if (!collides(player.position.x, nz)) player.position.z = nz;
-      player.rotation.y = yaw;
+
+      // Face wish direction relative to camera (matches model Math.PI offset)
+      var wishYaw = yaw + Math.atan2(strafe, forward || 0.0001);
+      var dyaw = wishYaw - facingYaw;
+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      facingYaw += dyaw * Math.min(1, TURN_SMOOTH * dt);
+      player.rotation.y = facingYaw;
     }
+
+    updateLocomotionAnim(len, sprinting);
+    if (mixer) mixer.update(dt);
 
     // Third-person camera
     var camDist = 4.2;
