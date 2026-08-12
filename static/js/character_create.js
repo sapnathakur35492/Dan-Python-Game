@@ -375,19 +375,18 @@
     TRAITS.forEach(function(t){
       var name = traitLabel(t);
       var icon = TRAIT_ICONS[t]||'';
-      var pctSuffix = PERCENT_TRAITS.indexOf(t) >= 0 ? '<span class="trait-pct orbitron">%</span>' : '';
+      var isPercent = PERCENT_TRAITS.indexOf(t) >= 0;
       var row = document.createElement('div');
       row.className = 'trait-row';
       row.innerHTML =
         '<div class="trait-top">'+
           '<div style="display:flex;align-items:center;gap:8px;flex:1;">'+
             '<img src="/static/img/'+icon+'" class="trait-icon" onerror="this.style.display=\'none\'">'+
-            '<span class="trait-name orbitron">'+name+'</span>'+
+            '<span class="trait-name orbitron">'+name+(isPercent ? ' %' : '')+'</span>'+
           '</div>'+
           '<div class="trait-controls">'+
             '<button class="btn-trait-adj minus" data-t="'+t+'">-</button>'+
             '<input type="number" class="trait-input orbitron" id="tv_'+t+'" data-t="'+t+'" value="1" min="1" max="100">'+
-            pctSuffix+
             '<button class="btn-trait-adj plus" data-t="'+t+'">+</button>'+
           '</div>'+
         '</div>'+
