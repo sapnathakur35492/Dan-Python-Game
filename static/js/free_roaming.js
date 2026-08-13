@@ -396,7 +396,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         model.position.x -= center.x;
         model.position.z -= center.z;
         model.position.y = -box.min.y;
-        model.rotation.y = Math.PI; // face forward -Z initially; we rotate player group
+        // RPG / Blender glTF already faces movement -Z; do not add Math.PI or the
+        // avatar moonwalks / faces opposite the D-pad while running "forward".
+        model.rotation.y = 0;
         model.traverse(function (o) {
           if (o.isMesh) {
             o.castShadow = true;
@@ -642,7 +644,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       if (!collides(nx, player.position.z)) player.position.x = nx;
       if (!collides(player.position.x, nz)) player.position.z = nz;
 
-      // Face wish direction relative to camera (matches model Math.PI offset)
+      // Face camera-relative wish direction (model forward = world -Z at yaw 0)
       var wishYaw = yaw + Math.atan2(strafe, forward || 0.0001);
       var dyaw = wishYaw - facingYaw;
       while (dyaw > Math.PI) dyaw -= Math.PI * 2;
