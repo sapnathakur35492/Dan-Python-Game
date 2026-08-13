@@ -61,7 +61,7 @@
 .roam-hint {
   position: absolute;
   left: 50%;
-  bottom: 58px;
+  bottom: 200px;
   transform: translateX(-50%);
   z-index: 5;
   font-size: 0.42rem;
@@ -71,20 +71,33 @@
   border: 1px solid rgba(0,243,255,0.25);
   padding: 6px 12px;
   border-radius: 20px;
-  white-space: nowrap;
+  max-width: 92%;
+  text-align: center;
+  white-space: normal;
 }
 
-.roam-jump {
-  display: none;
+/* Always show movement pad on Free Roam (Dan mobile screenshot was missing it) */
+.roam-joystick {
+  display: block !important;
   position: absolute;
-  right: 18px;
-  bottom: 70px;
-  z-index: 6;
+  left: 14px;
+  bottom: 118px;
+  z-index: 12;
+  pointer-events: auto;
+}
+.roam-jump {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 14px;
+  bottom: 118px;
+  z-index: 12;
   width: 72px;
   height: 72px;
   border-radius: 50%;
   border: 2px solid rgba(0,243,255,0.55);
-  background: rgba(0,20,30,0.7);
+  background: rgba(0,20,30,0.8);
   color: #00f3ff;
   font-size: 0.55rem;
   letter-spacing: 1px;
@@ -95,8 +108,8 @@
   width: 110px;
   height: 110px;
   border-radius: 50%;
-  border: 2px solid rgba(0,243,255,0.45);
-  background: rgba(0,0,0,0.35);
+  border: 2px solid rgba(0,243,255,0.55);
+  background: rgba(0,0,0,0.45);
   position: relative;
   touch-action: none;
 }
@@ -104,7 +117,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(0,243,255,0.85);
+  background: rgba(0,243,255,0.9);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -161,14 +174,14 @@
     min-height: 420px;
     border-radius: 24px;
   }
-  .roam-joystick { display: block; }
-  .roam-jump { display: flex; align-items: center; justify-content: center; }
-  .roam-hint { bottom: 118px; font-size: 0.38rem; }
+  .roam-joystick { left: 12px; bottom: 130px; }
+  .roam-jump { right: 12px; bottom: 130px; }
+  .roam-hint { bottom: 220px; font-size: 0.38rem; }
   .roam-status { max-width: 36%; }
   .roam-nft-bar {
     left: 10px;
     right: 10px;
-    bottom: 12px;
+    bottom: 10px;
     flex-wrap: wrap;
   }
   .roam-nft-input { min-width: 100%; order: 3; }

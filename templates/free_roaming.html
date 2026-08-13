@@ -8,7 +8,7 @@
 <meta name="roam-environment" content="{{ roam_environment_url|default:'' }}">
 <meta name="roam-procedural" content="{% if roam_procedural %}1{% else %}0{% endif %}">
 <meta name="hallway-tex" content="{% static 'img/hallway_bg.png' %}">
-<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
@@ -35,6 +35,8 @@
   <!-- Wallet / NFT hook — Dan can wire Web3 here; swaps character GLB via AVAFreeRoam -->
   <div class="roam-nft-bar">
     <button type="button" class="roam-wallet-btn orbitron" id="roam-wallet">CONNECT WALLET / NFT</button>
+    <button type="button" class="roam-nft-load orbitron" id="roam-try-rdx">TRY RDX NFT</button>
+    <button type="button" class="roam-nft-load orbitron" id="roam-game-rig">GAME RIG</button>
     <input type="url" id="roam-nft-url" class="roam-nft-input orbitron" placeholder="Paste NFT / IPFS .glb URL" autocomplete="off">
     <button type="button" class="roam-nft-load orbitron" id="roam-nft-load">LOAD 3D NFT</button>
   </div>
@@ -50,5 +52,5 @@
   }
 }
 </script>
-<script type="module" src="{% static 'js/free_roaming.js' %}?v=12"></script>
+<script type="module" src="{% static 'js/free_roaming.js' %}?v=13"></script>
 {% endblock %}

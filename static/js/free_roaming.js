@@ -1,9 +1,9 @@
 /**
- * Free Roaming — ship deck movement test.
- * - Procedural ship corridor (replaceable later via FREE_ROAM_ENVIRONMENT GLB)
- * - Animated locomotion (Dan RPG Idle/Run/Sprint pack) until skinned XSQUAD arrives
- * - WASD / arrows + Shift sprint + mobile joystick
- * - window.AVAFreeRoam.setCharacterUrl(url) for future wallet/NFT GLB injection
+ * Free Roaming — tutorial ship deck + always-on game set rig.
+ * - Procedural corridor (climb / jump / pit) until real ship GLB arrives
+ * - GAME SET RIG = RPG locomotion skeleton (Idle/Walk/Run/Sprint)
+ * - NFT / avatar GLBs only replace the player if they include skin/joints
+ * - Unskinned meshes (XSQUAD / RDX AVA v2) keep the game set rig
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -13,10 +13,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   var statusEl = document.getElementById('roam-status');
   if (!canvas) return;
 
-  var CHARACTER_URL = (document.querySelector('meta[name=roam-character]') || {}).content || '/static/models/animations/rpg_unarmed.glb';
+  // Always prefer the game locomotion skeleton as our set rig
+  var GAME_RIG_URL = (document.querySelector('meta[name=roam-character]') || {}).content || '/static/models/animations/rpg_unarmed.glb';
+  var CHARACTER_URL = GAME_RIG_URL;
   var ENV_URL = (document.querySelector('meta[name=roam-environment]') || {}).content || '';
   var USE_PROCEDURAL = ((document.querySelector('meta[name=roam-procedural]') || {}).content || '1') === '1';
   var HALLWAY_TEX = (document.querySelector('meta[name=hallway-tex]') || {}).content || '/static/img/hallway_bg.png';
+  var RDX_SAMPLE = '/static/models/rdx_ava_female.glb';
 
   function setStatus(msg) {
     if (statusEl) statusEl.textContent = msg;
@@ -484,73 +487,110 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (actions.walk) playLocomotion('walk');
   }
 
-  function loadCharacter(url) {
+  function gltfHasSkin(gltf) {
+    var found = false;
+    if (gltf && gltf.parser && gltf.parser.json && gltf.parser.json.skins && gltf.parser.json.skins.length) {
+      return true;
+    }
+    if (gltf && gltf.scene) {
+      gltf.scene.traverse(function (o) {
+        if (o.isSkinnedMesh) found = true;
+        if (o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.skinIndex) found = true;
+      });
+    }
+    return found;
+  }
+
+  function fitModel(model) {
+    var box = new THREE.Box3().setFromObject(model);
+    var size = new THREE.Vector3();
+    box.getSize(size);
+    var height = size.y || Math.max(size.x, size.z) || 1;
+    var scale = 1.8 / height;
+    model.scale.setScalar(scale);
+    box.setFromObject(model);
+    var center = new THREE.Vector3();
+    box.getCenter(center);
+    model.position.x -= center.x;
+    model.position.z -= center.z;
+    model.position.y = -box.min.y;
+    model.rotation.y = 0;
+    model.traverse(function (o) {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        if (o.material) {
+          var mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(function (mat) {
+            if (!mat) return;
+            if ('metalness' in mat) mat.metalness = Math.min(mat.metalness == null ? 0.5 : mat.metalness, 0.7);
+            if ('roughness' in mat) mat.roughness = Math.max(mat.roughness == null ? 0.45 : mat.roughness, 0.3);
+            if ('envMapIntensity' in mat) mat.envMapIntensity = 1.4;
+            if (mat.color && mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
+              mat.color.setHex(0x2a3340);
+            }
+            mat.needsUpdate = true;
+          });
+        }
+      }
+    });
+  }
+
+  function loadCharacter(url, opts) {
+    opts = opts || {};
     if (!url) {
       setStatus('NO CHARACTER URL');
       return;
     }
-    setStatus('LOADING CHARACTER…');
+    setStatus(opts.status || 'LOADING CHARACTER…');
     var gltfLoader = new GLTFLoader();
-    var loadUrl = url + (url.indexOf('?') === -1 ? '?v=6' : '&v=6');
+    var loadUrl = url + (url.indexOf('?') === -1 ? '?v=7' : '&v=7');
     gltfLoader.load(
       loadUrl,
       function (gltf) {
+        var hasSkin = gltfHasSkin(gltf);
+        // NFT / avatar swap: keep game set rig if mesh has no skeleton
+        if (opts.requireSkin && !hasSkin) {
+          setStatus('NO RIG ON MESH — KEEPING GAME SET RIG (AccuRig needed)');
+          if (CHARACTER_URL !== GAME_RIG_URL) {
+            CHARACTER_URL = GAME_RIG_URL;
+            loadCharacter(GAME_RIG_URL, { status: 'RELOADING GAME SET RIG…' });
+          } else if (!characterRoot.children.length) {
+            loadCharacter(GAME_RIG_URL, {});
+          }
+          return;
+        }
+
         clearCharacterVisual();
         var model = gltf.scene;
-        // Fit character to ~1.8m tall (prefer height axis for humanoids)
-        var box = new THREE.Box3().setFromObject(model);
-        var size = new THREE.Vector3();
-        box.getSize(size);
-        var height = size.y || Math.max(size.x, size.z) || 1;
-        var scale = 1.8 / height;
-        model.scale.setScalar(scale);
-        box.setFromObject(model);
-        var center = new THREE.Vector3();
-        box.getCenter(center);
-        model.position.x -= center.x;
-        model.position.z -= center.z;
-        model.position.y = -box.min.y;
-        // RPG / Blender glTF already faces movement -Z; do not add Math.PI or the
-        // avatar moonwalks / faces opposite the D-pad while running "forward".
-        model.rotation.y = 0;
-        model.traverse(function (o) {
-          if (o.isMesh) {
-            o.castShadow = true;
-            o.receiveShadow = true;
-            if (o.material) {
-              var mats = Array.isArray(o.material) ? o.material : [o.material];
-              mats.forEach(function (mat) {
-                if (!mat) return;
-                if ('metalness' in mat) mat.metalness = Math.min(mat.metalness == null ? 0.5 : mat.metalness, 0.7);
-                if ('roughness' in mat) mat.roughness = Math.max(mat.roughness == null ? 0.45 : mat.roughness, 0.3);
-                if ('envMapIntensity' in mat) mat.envMapIntensity = 1.4;
-                if (mat.color && mat.color.r < 0.08 && mat.color.g < 0.08 && mat.color.b < 0.08) {
-                  mat.color.setHex(0x2a3340);
-                }
-                mat.needsUpdate = true;
-              });
-            }
-          }
-        });
+        fitModel(model);
         characterRoot.add(model);
         placeholder.visible = false;
+        CHARACTER_URL = url;
 
         var hasAnim = setupLocomotion(gltf);
         if (hasAnim) {
-          setStatus('TUTORIAL DECK — WALK / JUMP / CLIMB / PIT');
+          setStatus(opts.readyStatus || 'GAME SET RIG ONLINE — WALK / JUMP / CLIMB');
+        } else if (hasSkin) {
+          setStatus('SKINNED MESH LOADED — NO LOCOMOTION CLIPS (still need anims)');
         } else {
-          setStatus('TUTORIAL DECK — (NO SKELETON ANIMS ON THIS GLB)');
+          setStatus('MESH ONLY — NO RIG / ANIMS');
         }
       },
       function (xhr) {
         if (xhr.total) {
           setStatus('CHARACTER ' + Math.round((xhr.loaded / xhr.total) * 100) + '%');
         } else {
-          setStatus('LOADING CHARACTER…');
+          setStatus(opts.status || 'LOADING CHARACTER…');
         }
       },
       function (err) {
         console.warn(err);
+        if (url !== GAME_RIG_URL) {
+          setStatus('LOAD FAILED — FALLING BACK TO GAME SET RIG');
+          loadCharacter(GAME_RIG_URL, {});
+          return;
+        }
         placeholder.visible = true;
         setStatus('CHARACTER LOAD FAILED — CAPSULE PROXY ACTIVE');
       }
@@ -561,9 +601,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   window.AVAFreeRoam = {
     setCharacterUrl: function (url) {
       if (!url) return;
-      CHARACTER_URL = url;
       placeholder.visible = true;
-      loadCharacter(url);
+      // Always gate NFT swaps through requireSkin so game set rig stays authoritative
+      loadCharacter(url, {
+        requireSkin: true,
+        status: 'CHECKING NFT / AVATAR RIG…',
+        readyStatus: 'SKINNED AVATAR ONLINE — GAME ANIMS IF PRESENT'
+      });
+    },
+    getGameRigUrl: function () { return GAME_RIG_URL; },
+    reloadGameRig: function () {
+      CHARACTER_URL = GAME_RIG_URL;
+      loadCharacter(GAME_RIG_URL, { readyStatus: 'GAME SET RIG ONLINE — WALK / JUMP / CLIMB' });
     },
     setEnvironmentUrl: function (url) {
       ENV_URL = url || '';
@@ -586,7 +635,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         onGround: onGround,
         ground: supportY(player.position.x, player.position.z),
         keysW: !!keys['KeyW'],
-        moveSpeed: moveSpeed
+        moveSpeed: moveSpeed,
+        characterUrl: CHARACTER_URL,
+        gameRig: GAME_RIG_URL
       };
     },
     jump: function () {
@@ -619,12 +670,21 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       setStatus('PASTE AN NFT / IPFS .GLB URL FIRST');
       return;
     }
-    if (!/\.glb($|\?)/i.test(url) && url.indexOf('ipfs') === -1 && url.indexOf('http') !== 0) {
+    if (!/\.glb($|\?)/i.test(url) && url.indexOf('ipfs') === -1 && url.indexOf('http') !== 0 && url.indexOf('/static/') !== 0) {
       setStatus('URL SHOULD BE A .GLB OR IPFS GATEWAY LINK');
       return;
     }
     window.AVAFreeRoam.setCharacterUrl(url);
-    setStatus('LOADING NFT MODEL…');
+  });
+
+  document.getElementById('roam-try-rdx')?.addEventListener('click', function () {
+    var input = document.getElementById('roam-nft-url');
+    if (input) input.value = RDX_SAMPLE;
+    window.AVAFreeRoam.setCharacterUrl(RDX_SAMPLE);
+  });
+
+  document.getElementById('roam-game-rig')?.addEventListener('click', function () {
+    window.AVAFreeRoam.reloadGameRig();
   });
 
   window.addEventListener('ava:nft-model', function (e) {
