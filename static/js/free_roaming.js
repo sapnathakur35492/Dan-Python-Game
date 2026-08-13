@@ -644,8 +644,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       if (!collides(nx, player.position.z)) player.position.x = nx;
       if (!collides(player.position.x, nz)) player.position.z = nz;
 
-      // Face camera-relative wish direction (model forward = world -Z at yaw 0)
-      var wishYaw = yaw + Math.atan2(strafe, forward || 0.0001);
+      // Face wish direction (model forward = -Z at yaw 0). Negate strafe in atan2
+      // so diagonals match the D-pad (left stick → face left, not mirrored right).
+      var wishYaw = yaw + Math.atan2(-strafe, forward || 0.0001);
       var dyaw = wishYaw - facingYaw;
       while (dyaw > Math.PI) dyaw -= Math.PI * 2;
       while (dyaw < -Math.PI) dyaw += Math.PI * 2;
