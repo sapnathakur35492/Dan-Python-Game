@@ -61,7 +61,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
   // Player root (capsule collider + optional GLB visual)
   var player = new THREE.Group();
-  player.position.set(0, 0, 8);
+  player.position.set(0, 0, 26);
   scene.add(player);
 
   var placeholderGeo = new THREE.CapsuleGeometry(0.35, 0.9, 4, 8);
@@ -78,43 +78,132 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   var pitch = 0.15;
   var keys = Object.create(null);
   var joy = { x: 0, y: 0, active: false };
-  var walls = []; // {minX,maxX,minZ,maxZ}
+  var floors = []; // walkable {minX,maxX,minZ,maxZ,y}
+  var solids = []; // blocking {minX,maxX,minY,maxY,minZ,maxZ,climb}
   var clock = new THREE.Clock();
 
-  // Smooth locomotion
+  // Smooth locomotion + tutorial parkour
   var WALK_SPEED = 2.4;
   var RUN_SPEED = 4.6;
   var SPRINT_SPEED = 7.0;
   var ACCEL = 10.0;
   var DECEL = 12.0;
   var TURN_SMOOTH = 10.0;
+  var GRAVITY = 22;
+  var JUMP_SPEED = 7.2;
+  var STEP_MAX = 0.55;
+  var VAULT_MAX = 1.15;
+  var PLAYER_R = 0.38;
+  var PLAYER_H = 1.7;
+  var SPAWN = { x: 0, y: 0, z: 26 };
   var moveSpeed = 0;
   var facingYaw = 0;
+  var velY = 0;
+  var onGround = true;
+  var spaceHeld = false;
   var mixer = null;
   var actions = {};
   var activeLocomotion = '';
   var fadeSec = 0.22;
 
-  // ── Procedural ship corridor ───────────────────────────
+  // ── Procedural tutorial ship corridor ──────────────────
+  function overlapXZ(a, x, z, r) {
+    return x + r > a.minX && x - r < a.maxX && z + r > a.minZ && z - r < a.maxZ;
+  }
+
+  function addFloorPad(x, y, z, w, d, mat) {
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.18, d), mat);
+    mesh.position.set(x, y - 0.09, z);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    floors.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, y: y });
+    return mesh;
+  }
+
   function addWallBox(x, y, z, w, h, d, mat) {
     var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z);
     mesh.receiveShadow = true;
     mesh.castShadow = true;
     scene.add(mesh);
-    // floor-plane collision footprint
-    walls.push({
-      minX: x - w / 2 - 0.2,
-      maxX: x + w / 2 + 0.2,
-      minZ: z - d / 2 - 0.2,
-      maxZ: z + d / 2 + 0.2,
-      solid: h > 1.2 // only tall walls block
+    solids.push({
+      minX: x - w / 2 - 0.12,
+      maxX: x + w / 2 + 0.12,
+      minY: y - h / 2,
+      maxY: y + h / 2,
+      minZ: z - d / 2 - 0.12,
+      maxZ: z + d / 2 + 0.12,
+      climb: false
     });
     return mesh;
   }
 
+  function addClimbBox(x, y, z, w, h, d, mat) {
+    var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(x, y + h / 2, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    solids.push({
+      minX: x - w / 2,
+      maxX: x + w / 2,
+      minY: y,
+      maxY: y + h,
+      minZ: z - d / 2,
+      maxZ: z + d / 2,
+      climb: true
+    });
+    floors.push({
+      minX: x - w / 2 + 0.04,
+      maxX: x + w / 2 - 0.04,
+      minZ: z - d / 2 + 0.04,
+      maxZ: z + d / 2 - 0.04,
+      y: y + h
+    });
+    return mesh;
+  }
+
+  function addRamp(z0, z1, y0, y1, w, mat) {
+    var steps = 7;
+    var i;
+    for (i = 0; i < steps; i++) {
+      var t0 = i / steps;
+      var t1 = (i + 1) / steps;
+      var za = z0 + (z1 - z0) * t0;
+      var zb = z0 + (z1 - z0) * t1;
+      var ya = y0 + (y1 - y0) * t1;
+      addFloorPad(0, ya, (za + zb) / 2, w, Math.abs(zb - za) + 0.04, mat);
+    }
+  }
+
+  function supportY(x, z) {
+    var best = -99;
+    var found = false;
+    var i;
+    for (i = 0; i < floors.length; i++) {
+      if (!overlapXZ(floors[i], x, z, PLAYER_R * 0.85)) continue;
+      if (floors[i].y > best) best = floors[i].y;
+      found = true;
+    }
+    return found ? best : -99;
+  }
+
+  function hitSolid(x, y, z) {
+    var i;
+    for (i = 0; i < solids.length; i++) {
+      var s = solids[i];
+      if (!overlapXZ(s, x, z, PLAYER_R)) continue;
+      if (y + PLAYER_H <= s.minY + 0.02) continue;
+      if (y >= s.maxY - 0.04) continue;
+      return s;
+    }
+    return null;
+  }
+
   function buildProceduralShip(tex) {
-    setStatus('BUILDING SHIP DECK…');
+    setStatus('BUILDING TUTORIAL DECK…');
+    floors = [];
+    solids = [];
     var floorMat = new THREE.MeshStandardMaterial({
       color: 0x3a4a5c,
       metalness: 0.35,
@@ -125,9 +214,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     });
     if (tex) {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4, 12);
+      tex.repeat.set(4, 18);
       floorMat.map = tex;
     }
+    var pitMat = new THREE.MeshStandardMaterial({
+      color: 0x1a2230,
+      metalness: 0.45,
+      roughness: 0.5,
+      emissive: 0x120808,
+      emissiveIntensity: 0.35
+    });
     var wallMat = new THREE.MeshStandardMaterial({
       color: 0x2a3848,
       metalness: 0.4,
@@ -143,6 +239,20 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       metalness: 0.2,
       roughness: 0.3
     });
+    var warnMat = new THREE.MeshStandardMaterial({
+      color: 0xff6a2a,
+      emissive: 0xff3a00,
+      emissiveIntensity: 1.8,
+      metalness: 0.2,
+      roughness: 0.35
+    });
+    var crateMat = new THREE.MeshStandardMaterial({
+      color: 0x31485c,
+      metalness: 0.5,
+      roughness: 0.4,
+      emissive: 0x042030,
+      emissiveIntensity: 0.45
+    });
     var panelMat = new THREE.MeshStandardMaterial({
       color: 0x243040,
       metalness: 0.55,
@@ -151,62 +261,66 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       emissiveIntensity: 0.55
     });
 
-    // Floor + ceiling
-    var floor = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 48), floorMat);
-    floor.position.set(0, 0, 0);
-    floor.receiveShadow = true;
-    scene.add(floor);
+    // Longer tutorial corridor (~76m) with a pit gap
+    addFloorPad(0, 0, 18, 8, 40, floorMat);   // z -2 → 38
+    addRamp(-2, -6, 0, -2.5, 8, pitMat);     // climb down
+    addFloorPad(0, -2.5, -11, 8, 10, pitMat); // pit floor z -16 → -6
+    addRamp(-16, -20, -2.5, 0, 8, pitMat);   // climb out
+    addFloorPad(0, 0, -30, 8, 20, floorMat);  // z -40 → -20
 
-    var ceiling = new THREE.Mesh(new THREE.BoxGeometry(8, 0.15, 48), panelMat);
-    ceiling.position.set(0, 3.6, 0);
+    var ceiling = new THREE.Mesh(new THREE.BoxGeometry(8, 0.15, 80), panelMat);
+    ceiling.position.set(0, 3.6, -1);
     scene.add(ceiling);
 
-    // Side walls (long corridor)
-    addWallBox(-4.1, 1.8, 0, 0.3, 3.6, 48, wallMat);
-    addWallBox(4.1, 1.8, 0, 0.3, 3.6, 48, wallMat);
-    // End caps
-    addWallBox(0, 1.8, -24.1, 8.4, 3.6, 0.3, wallMat);
-    addWallBox(0, 1.8, 24.1, 8.4, 3.6, 0.3, wallMat);
+    addWallBox(-4.1, 1.8, -1, 0.3, 3.6, 80, wallMat);
+    addWallBox(4.1, 1.8, -1, 0.3, 3.6, 80, wallMat);
+    addWallBox(0, 1.8, -40.2, 8.4, 3.6, 0.3, wallMat);
+    addWallBox(0, 1.8, 38.2, 8.4, 3.6, 0.3, wallMat);
 
-    // Remove floor/ceiling from solid collision — only walls with solid flag
-    walls = walls.filter(function (w) { return w.solid; });
-
-    // Emissive light strips + bulkheads + ceiling lamps
-    for (var i = -20; i <= 20; i += 4) {
+    var i;
+    for (i = -36; i <= 36; i += 4) {
       var stripL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 2.2), accentMat);
       stripL.position.set(-3.9, 2.4, i);
       scene.add(stripL);
       var stripR = stripL.clone();
       stripR.position.x = 3.9;
       scene.add(stripR);
-
-      var floorStrip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 2.4), accentMat);
-      floorStrip.position.set(0, 0.12, i);
-      scene.add(floorStrip);
-
+      if (i > -16 && i < -6) {
+        var hazard = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.03, 0.18), warnMat);
+        hazard.position.set(0, -2.38, i);
+        scene.add(hazard);
+      } else if (i > -2 || i < -20) {
+        var floorStrip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 2.4), accentMat);
+        floorStrip.position.set(0, 0.12, i);
+        scene.add(floorStrip);
+      }
       var bulk = new THREE.Mesh(new THREE.BoxGeometry(0.4, 3.2, 0.25), panelMat);
       bulk.position.set(-3.7, 1.6, i + 2);
       scene.add(bulk);
       var bulk2 = bulk.clone();
       bulk2.position.x = 3.7;
       scene.add(bulk2);
-
       var lamp = new THREE.PointLight(0xffffff, 1.4, 12);
       lamp.position.set(0, 3.2, i);
       scene.add(lamp);
-      var sideLamp = new THREE.PointLight(0x66e8ff, 0.9, 10);
-      sideLamp.position.set(-3.2, 2.2, i);
-      scene.add(sideLamp);
     }
 
-    // Center console props
-    var consoleMesh = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 1.2), panelMat);
-    consoleMesh.position.set(0, 0.55, -6);
-    consoleMesh.castShadow = true;
-    scene.add(consoleMesh);
-    walls.push({ minX: -1.0, maxX: 1.0, minZ: -6.8, maxZ: -5.2, solid: true });
+    // Pit lip markers
+    var lipA = new THREE.Mesh(new THREE.BoxGeometry(8, 0.06, 0.2), warnMat);
+    lipA.position.set(0, 0.04, -2);
+    scene.add(lipA);
+    var lipB = lipA.clone();
+    lipB.position.z = -20;
+    scene.add(lipB);
 
-    setStatus('SHIP DECK ONLINE');
+    // Climb-over: low crate (auto-step) then taller crate (jump)
+    addClimbBox(0, 0, 12, 2.6, 0.48, 1.15, crateMat);
+    addClimbBox(0, 0, 5, 2.8, 0.9, 1.2, crateMat);
+    // After pit: vault beam
+    addClimbBox(0, 0, -26, 3.4, 0.72, 0.8, crateMat);
+
+    player.position.set(SPAWN.x, SPAWN.y, SPAWN.z);
+    setStatus('TUTORIAL DECK — WALK / JUMP / CLIMB / PIT');
   }
 
   function loadEnvironmentThenCharacter() {
@@ -423,9 +537,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
         var hasAnim = setupLocomotion(gltf);
         if (hasAnim) {
-          setStatus('LOCOMOTION READY — MOVE TO WALK / RUN');
+          setStatus('TUTORIAL DECK — WALK / JUMP / CLIMB / PIT');
         } else {
-          setStatus('CHARACTER READY — (NO SKELETON ANIMS ON THIS GLB)');
+          setStatus('TUTORIAL DECK — (NO SKELETON ANIMS ON THIS GLB)');
         }
       },
       function (xhr) {
@@ -460,7 +574,29 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     // Test / debug helpers
     getMoveSpeed: function () { return moveSpeed; },
     getLocomotion: function () { return activeLocomotion; },
-    setKey: function (code, down) { keys[code] = !!down; }
+    setKey: function (code, down) { keys[code] = !!down; },
+    isOnGround: function () { return onGround; },
+    debugWorld: function () {
+      return {
+        floors: floors.length,
+        solids: solids.length,
+        y: player.position.y,
+        z: player.position.z,
+        velY: velY,
+        onGround: onGround,
+        ground: supportY(player.position.x, player.position.z),
+        keysW: !!keys['KeyW'],
+        moveSpeed: moveSpeed
+      };
+    },
+    jump: function () {
+      if (onGround) {
+        velY = JUMP_SPEED;
+        onGround = false;
+        keys['Space'] = true;
+        setTimeout(function () { keys['Space'] = false; }, 80);
+      }
+    }
   };
 
   // Wallet / NFT UI — paste GLB URL or wire Web3 to fire ava:nft-model
@@ -499,9 +635,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   // ── Input ──────────────────────────────────────────────
   window.addEventListener('keydown', function (e) {
     keys[e.code] = true;
-    // Some browsers / synthetic events only set key for Shift
     if (e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
       keys['ShiftLeft'] = true;
+    }
+    if (e.code === 'Space' || e.key === ' ') {
+      keys['Space'] = true;
+      e.preventDefault();
     }
   });
   window.addEventListener('keyup', function (e) {
@@ -581,14 +720,44 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     base.addEventListener('pointercancel', endJoy);
   }
 
-  function collides(x, z) {
-    var r = 0.4;
-    for (var i = 0; i < walls.length; i++) {
-      var w = walls[i];
-      if (!w.solid) continue;
-      if (x + r > w.minX && x - r < w.maxX && z + r > w.minZ && z - r < w.maxZ) return true;
+  var jumpBtn = document.getElementById('roam-jump');
+  if (jumpBtn) {
+    function tapJump(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (onGround) {
+        velY = JUMP_SPEED;
+        onGround = false;
+      }
     }
-    return false;
+    jumpBtn.addEventListener('pointerdown', tapJump);
+  }
+
+  function collides(x, z) {
+    return !!hitSolid(x, player.position.y, z);
+  }
+
+  function tryMove(nx, nz) {
+    var y = player.position.y;
+    var hit = hitSolid(nx, y, nz);
+    if (!hit) {
+      player.position.x = nx;
+      player.position.z = nz;
+      return;
+    }
+    if (hit.climb) {
+      var rise = hit.maxY - y;
+      var canStep = onGround && rise > 0 && rise <= STEP_MAX;
+      var canVault = !onGround && velY > -1.2 && rise > 0 && rise <= VAULT_MAX;
+      if (canStep || canVault) {
+        player.position.x = nx;
+        player.position.z = nz;
+        player.position.y = hit.maxY;
+        velY = 0;
+        onGround = true;
+        return;
+      }
+    }
   }
 
   function resize() {
@@ -639,19 +808,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       var cos = Math.cos(yaw);
       var dx = (forward * sin + strafe * cos) * moveSpeed * dt;
       var dz = (forward * -cos + strafe * sin) * moveSpeed * dt;
-      var nx = player.position.x + dx;
-      var nz = player.position.z + dz;
-      if (!collides(nx, player.position.z)) player.position.x = nx;
-      if (!collides(player.position.x, nz)) player.position.z = nz;
+      tryMove(player.position.x + dx, player.position.z);
+      tryMove(player.position.x, player.position.z + dz);
 
-      // Face wish direction (model forward = -Z at yaw 0). Negate strafe in atan2
-      // so diagonals match the D-pad (left stick → face left, not mirrored right).
       var wishYaw = yaw + Math.atan2(-strafe, forward || 0.0001);
       var dyaw = wishYaw - facingYaw;
       while (dyaw > Math.PI) dyaw -= Math.PI * 2;
       while (dyaw < -Math.PI) dyaw += Math.PI * 2;
       facingYaw += dyaw * Math.min(1, TURN_SMOOTH * dt);
       player.rotation.y = facingYaw;
+    }
+
+    if (onGround && (keys['Space'] || keys['Spacebar']) && !spaceHeld) {
+      velY = JUMP_SPEED;
+      onGround = false;
+    }
+    spaceHeld = !!(keys['Space'] || keys['Spacebar']);
+
+    if (floors.length) {
+      velY -= GRAVITY * dt;
+      player.position.y += velY * dt;
+      var ground = supportY(player.position.x, player.position.z);
+      if (player.position.y <= ground + 0.02 && velY <= 0 && ground > -50) {
+        player.position.y = ground;
+        velY = 0;
+        onGround = true;
+      } else {
+        onGround = false;
+      }
+      if (player.position.y < -8) {
+        player.position.set(SPAWN.x, SPAWN.y, SPAWN.z);
+        velY = 0;
+        onGround = true;
+      }
     }
 
     updateLocomotionAnim(len, sprinting);

@@ -8,7 +8,7 @@
 <meta name="roam-environment" content="{{ roam_environment_url|default:'' }}">
 <meta name="roam-procedural" content="{% if roam_procedural %}1{% else %}0{% endif %}">
 <meta name="hallway-tex" content="{% static 'img/hallway_bg.png' %}">
-<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=7">
 {% endblock %}
 
 {% block content %}
@@ -22,7 +22,7 @@
   <canvas id="roam-canvas"></canvas>
 
   <div class="roam-hint orbitron" id="roam-hint">
-    WASD / arrows move · Shift sprint · drag look · mobile: joystick
+    WASD / arrows move · Shift sprint · Space jump · drag look · mobile: joystick + JUMP
   </div>
 
   <div class="roam-joystick" id="roam-joystick" aria-hidden="true">
@@ -30,6 +30,7 @@
       <div class="roam-joy-knob" id="roam-joy-knob"></div>
     </div>
   </div>
+  <button type="button" class="roam-jump orbitron" id="roam-jump">JUMP</button>
 
   <!-- Wallet / NFT hook — Dan can wire Web3 here; swaps character GLB via AVAFreeRoam -->
   <div class="roam-nft-bar">
@@ -49,5 +50,5 @@
   }
 }
 </script>
-<script type="module" src="{% static 'js/free_roaming.js' %}?v=11"></script>
+<script type="module" src="{% static 'js/free_roaming.js' %}?v=12"></script>
 {% endblock %}
