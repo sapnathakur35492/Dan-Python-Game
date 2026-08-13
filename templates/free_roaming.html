@@ -25,12 +25,12 @@
     WASD / arrows move · Shift sprint · Space jump · drag look · mobile: joystick + JUMP
   </div>
 
-  <div class="roam-joystick" id="roam-joystick" aria-hidden="true">
-    <div class="roam-joy-base">
-      <div class="roam-joy-knob" id="roam-joy-knob"></div>
+  <div class="roam-joystick" id="roam-joystick" aria-label="Direction pad" style="display:block!important;position:absolute;left:14px;bottom:130px;z-index:20;pointer-events:auto;">
+    <div class="roam-joy-base" style="width:110px;height:110px;border-radius:50%;border:2px solid rgba(0,243,255,0.55);background:rgba(0,0,0,0.45);position:relative;touch-action:none;">
+      <div class="roam-joy-knob" id="roam-joy-knob" style="width:44px;height:44px;border-radius:50%;background:rgba(0,243,255,0.9);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px rgba(0,243,255,0.5);"></div>
     </div>
   </div>
-  <button type="button" class="roam-jump orbitron" id="roam-jump">JUMP</button>
+  <button type="button" class="roam-jump orbitron" id="roam-jump" style="display:flex!important;align-items:center;justify-content:center;position:absolute;right:14px;bottom:130px;z-index:20;width:72px;height:72px;border-radius:50%;border:2px solid rgba(0,243,255,0.55);background:rgba(0,20,30,0.8);color:#00f3ff;font-size:0.55rem;letter-spacing:1px;">JUMP</button>
 
   <!-- Wallet / NFT hook — Dan can wire Web3 here; swaps character GLB via AVAFreeRoam -->
   <div class="roam-nft-bar">
