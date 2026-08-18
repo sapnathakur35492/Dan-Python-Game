@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 (function () {
   var canvas = document.getElementById('roam-canvas');
@@ -20,6 +21,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   var USE_PROCEDURAL = ((document.querySelector('meta[name=roam-procedural]') || {}).content || '1') === '1';
   var HALLWAY_TEX = (document.querySelector('meta[name=hallway-tex]') || {}).content || '/static/img/hallway_bg.png';
   var RDX_SAMPLE = '/static/models/rdx_ava_female.glb';
+  var RIG_TEST_URL = '/static/models/onlyforrigtest.fbx';
+  var XSQUAD_RIG_URL = '/static/models/unity_xsquad.fbx';
 
   function setStatus(msg) {
     if (statusEl) statusEl.textContent = msg;
@@ -487,18 +490,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (actions.walk) playLocomotion('walk');
   }
 
+  function inspectRig(root) {
+    var info = { skinned: 0, bones: 0, skinAttrs: 0, skeletons: 0 };
+    if (!root || !root.traverse) return info;
+    root.traverse(function (o) {
+      if (o.isSkinnedMesh) info.skinned += 1;
+      if (o.isBone) info.bones += 1;
+      if (o.isSkeleton || (o.bones && o.boneInverses)) info.skeletons += 1;
+      if (o.isMesh && o.geometry && o.geometry.attributes) {
+        if (o.geometry.attributes.skinIndex || o.geometry.attributes.skinWeight) info.skinAttrs += 1;
+      }
+      // AccuRig / FBX: bind skeleton if present but not yet updated
+      if (o.isSkinnedMesh && o.skeleton) {
+        try { o.skeleton.update(); } catch (e) { /* ignore */ }
+      }
+    });
+    return info;
+  }
+
+  function objectHasSkin(root) {
+    var info = inspectRig(root);
+    // Skin weights OR skinned meshes = usable AccuRig / Mixamo body
+    return info.skinned > 0 || info.skinAttrs > 0;
+  }
+
   function gltfHasSkin(gltf) {
-    var found = false;
     if (gltf && gltf.parser && gltf.parser.json && gltf.parser.json.skins && gltf.parser.json.skins.length) {
       return true;
     }
-    if (gltf && gltf.scene) {
-      gltf.scene.traverse(function (o) {
-        if (o.isSkinnedMesh) found = true;
-        if (o.isMesh && o.geometry && o.geometry.attributes && o.geometry.attributes.skinIndex) found = true;
-      });
-    }
-    return found;
+    return objectHasSkin(gltf && gltf.scene);
+  }
+
+  function isFbxUrl(url) {
+    return /\.fbx($|\?)/i.test(url || '');
   }
 
   function fitModel(model) {
@@ -536,6 +560,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     });
   }
 
+  function applyCharacterAsset(url, model, animations, opts, hasSkin) {
+    opts = opts || {};
+    var rigInfo = inspectRig(model);
+    // AccuRig FBX sometimes exposes bones before SkinnedMesh flags settle — accept bone+skinAttr
+    if (!hasSkin && (rigInfo.skinAttrs > 0 || rigInfo.skinned > 0)) hasSkin = true;
+    if (opts.requireSkin && !hasSkin) {
+      setStatus('NO RIG ON MESH — KEEPING GAME SET RIG (AccuRig needed)');
+      if (CHARACTER_URL !== GAME_RIG_URL) {
+        CHARACTER_URL = GAME_RIG_URL;
+        loadCharacter(GAME_RIG_URL, { status: 'RELOADING GAME SET RIG…' });
+      } else if (!characterRoot.children.length) {
+        loadCharacter(GAME_RIG_URL, {});
+      }
+      return;
+    }
+
+    clearCharacterVisual();
+    fitModel(model);
+    characterRoot.add(model);
+    placeholder.visible = false;
+    CHARACTER_URL = url;
+
+    var hasAnim = setupLocomotion({ scene: model, animations: animations || [] });
+    var boneBit = rigInfo.bones ? (' · ' + rigInfo.bones + ' BONES') : '';
+    if (hasAnim) {
+      setStatus(opts.readyStatus || 'GAME SET RIG ONLINE — WALK / JUMP / CLIMB');
+    } else if (hasSkin) {
+      setStatus((opts.skinnedNoAnimStatus || 'SKINNED AVATAR ONLINE — T-POSE (need walk clips)') + boneBit);
+    } else {
+      setStatus('MESH ONLY — NO RIG / ANIMS');
+    }
+  }
+
   function loadCharacter(url, opts) {
     opts = opts || {};
     if (!url) {
@@ -543,70 +600,59 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       return;
     }
     setStatus(opts.status || 'LOADING CHARACTER…');
-    var gltfLoader = new GLTFLoader();
     var loadUrl = url + (url.indexOf('?') === -1 ? '?v=7' : '&v=7');
-    gltfLoader.load(
+    function onProgress(xhr) {
+      if (xhr.total) {
+        setStatus('CHARACTER ' + Math.round((xhr.loaded / xhr.total) * 100) + '%');
+      } else {
+        setStatus(opts.status || 'LOADING CHARACTER…');
+      }
+    }
+    function onError(err) {
+      console.warn(err);
+      if (url !== GAME_RIG_URL) {
+        setStatus('LOAD FAILED — FALLING BACK TO GAME SET RIG');
+        loadCharacter(GAME_RIG_URL, {});
+        return;
+      }
+      placeholder.visible = true;
+      setStatus('CHARACTER LOAD FAILED — CAPSULE PROXY ACTIVE');
+    }
+    if (isFbxUrl(url)) {
+      new FBXLoader().load(
+        loadUrl,
+        function (object) {
+          applyCharacterAsset(url, object, object.animations || [], opts, objectHasSkin(object));
+        },
+        onProgress,
+        onError
+      );
+      return;
+    }
+    new GLTFLoader().load(
       loadUrl,
       function (gltf) {
-        var hasSkin = gltfHasSkin(gltf);
-        // NFT / avatar swap: keep game set rig if mesh has no skeleton
-        if (opts.requireSkin && !hasSkin) {
-          setStatus('NO RIG ON MESH — KEEPING GAME SET RIG (AccuRig needed)');
-          if (CHARACTER_URL !== GAME_RIG_URL) {
-            CHARACTER_URL = GAME_RIG_URL;
-            loadCharacter(GAME_RIG_URL, { status: 'RELOADING GAME SET RIG…' });
-          } else if (!characterRoot.children.length) {
-            loadCharacter(GAME_RIG_URL, {});
-          }
-          return;
-        }
-
-        clearCharacterVisual();
-        var model = gltf.scene;
-        fitModel(model);
-        characterRoot.add(model);
-        placeholder.visible = false;
-        CHARACTER_URL = url;
-
-        var hasAnim = setupLocomotion(gltf);
-        if (hasAnim) {
-          setStatus(opts.readyStatus || 'GAME SET RIG ONLINE — WALK / JUMP / CLIMB');
-        } else if (hasSkin) {
-          setStatus('SKINNED MESH LOADED — NO LOCOMOTION CLIPS (still need anims)');
-        } else {
-          setStatus('MESH ONLY — NO RIG / ANIMS');
-        }
+        applyCharacterAsset(url, gltf.scene, gltf.animations || [], opts, gltfHasSkin(gltf));
       },
-      function (xhr) {
-        if (xhr.total) {
-          setStatus('CHARACTER ' + Math.round((xhr.loaded / xhr.total) * 100) + '%');
-        } else {
-          setStatus(opts.status || 'LOADING CHARACTER…');
-        }
-      },
-      function (err) {
-        console.warn(err);
-        if (url !== GAME_RIG_URL) {
-          setStatus('LOAD FAILED — FALLING BACK TO GAME SET RIG');
-          loadCharacter(GAME_RIG_URL, {});
-          return;
-        }
-        placeholder.visible = true;
-        setStatus('CHARACTER LOAD FAILED — CAPSULE PROXY ACTIVE');
-      }
+      onProgress,
+      onError
     );
   }
 
   // Public hook for wallet / NFT GLB injection later
   window.AVAFreeRoam = {
-    setCharacterUrl: function (url) {
+    setCharacterUrl: function (url, opts) {
       if (!url) return;
+      opts = opts || {};
       placeholder.visible = true;
       // Always gate NFT swaps through requireSkin so game set rig stays authoritative
       loadCharacter(url, {
         requireSkin: true,
-        status: 'CHECKING NFT / AVATAR RIG…',
-        readyStatus: 'SKINNED AVATAR ONLINE — GAME ANIMS IF PRESENT'
+        status: opts.status || (isFbxUrl(url) ? 'LOADING ACCURIG FBX… (large file — wait)' : 'CHECKING NFT / AVATAR RIG…'),
+        readyStatus: opts.readyStatus || 'SKINNED AVATAR ONLINE — GAME ANIMS IF PRESENT',
+        skinnedNoAnimStatus: opts.skinnedNoAnimStatus || (isFbxUrl(url)
+          ? 'ACCURIG FBX ONLINE — RIG OK, T-POSE (retarget walk next)'
+          : 'SKINNED AVATAR ONLINE — T-POSE (need walk clips)')
       });
     },
     getGameRigUrl: function () { return GAME_RIG_URL; },
@@ -620,6 +666,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     getCharacterUrl: function () { return CHARACTER_URL; },
     getPlayer: function () { return player; },
     getScene: function () { return scene; },
+    getRigInfo: function () {
+      var root = characterRoot && characterRoot.children && characterRoot.children[0];
+      return root ? inspectRig(root) : null;
+    },
     // Test / debug helpers
     getMoveSpeed: function () { return moveSpeed; },
     getLocomotion: function () { return activeLocomotion; },
@@ -670,8 +720,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       setStatus('PASTE AN NFT / IPFS .GLB URL FIRST');
       return;
     }
-    if (!/\.glb($|\?)/i.test(url) && url.indexOf('ipfs') === -1 && url.indexOf('http') !== 0 && url.indexOf('/static/') !== 0) {
-      setStatus('URL SHOULD BE A .GLB OR IPFS GATEWAY LINK');
+    if (!/\.(glb|fbx)($|\?)/i.test(url) && url.indexOf('ipfs') === -1 && url.indexOf('http') !== 0 && url.indexOf('/static/') !== 0) {
+      setStatus('URL SHOULD BE A .GLB / .FBX OR IPFS GATEWAY LINK');
       return;
     }
     window.AVAFreeRoam.setCharacterUrl(url);
@@ -682,6 +732,53 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     if (input) input.value = RDX_SAMPLE;
     window.AVAFreeRoam.setCharacterUrl(RDX_SAMPLE);
   });
+
+  document.getElementById('roam-try-rig')?.addEventListener('click', function () {
+    var input = document.getElementById('roam-nft-url');
+    if (input) input.value = RIG_TEST_URL;
+    window.AVAFreeRoam.setCharacterUrl(RIG_TEST_URL, {
+      status: 'LOADING RIG TEST FBX… (~84MB — please wait)',
+      skinnedNoAnimStatus: 'RIG TEST FBX ONLINE — SKELETON OK (walk clips next)',
+      readyStatus: 'RIG TEST FBX ONLINE — WALK / JUMP'
+    });
+  });
+
+  document.getElementById('roam-try-xsquad')?.addEventListener('click', function () {
+    var input = document.getElementById('roam-nft-url');
+    if (input) input.value = XSQUAD_RIG_URL;
+    window.AVAFreeRoam.setCharacterUrl(XSQUAD_RIG_URL, {
+      status: 'LOADING UNITY XSQUAD FBX… (large file — wait)',
+      skinnedNoAnimStatus: 'XSQUAD FBX ONLINE — RIG OK, T-POSE (walk clips next)',
+      readyStatus: 'XSQUAD FBX ONLINE — WALK / JUMP'
+    });
+  });
+
+  // Deep-link: /story/free-roaming/?avatar=rigtest
+  try {
+    var qs = new URLSearchParams(window.location.search || '');
+    var avatarQ = (qs.get('avatar') || '').toLowerCase();
+    if (avatarQ === 'xsquad' || avatarQ === 'unityxsquad') {
+      setTimeout(function () {
+        var input = document.getElementById('roam-nft-url');
+        if (input) input.value = XSQUAD_RIG_URL;
+        window.AVAFreeRoam.setCharacterUrl(XSQUAD_RIG_URL, {
+          status: 'AUTO-LOADING UNITY XSQUAD FBX…',
+          skinnedNoAnimStatus: 'XSQUAD FBX ONLINE — RIG OK, T-POSE (walk clips next)',
+          readyStatus: 'XSQUAD FBX ONLINE — WALK / JUMP'
+        });
+      }, 900);
+    } else if (avatarQ === 'rigtest' || avatarQ === 'fbx' || avatarQ === 'onlyforrigtest') {
+      setTimeout(function () {
+        var input = document.getElementById('roam-nft-url');
+        if (input) input.value = RIG_TEST_URL;
+        window.AVAFreeRoam.setCharacterUrl(RIG_TEST_URL, {
+          status: 'AUTO-LOADING RIG TEST FBX…',
+          skinnedNoAnimStatus: 'RIG TEST FBX ONLINE — SKELETON OK (walk clips next)',
+          readyStatus: 'RIG TEST FBX ONLINE — WALK / JUMP'
+        });
+      }, 900);
+    }
+  } catch (e) { /* ignore */ }
 
   document.getElementById('roam-game-rig')?.addEventListener('click', function () {
     window.AVAFreeRoam.reloadGameRig();
