@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Import Avatar | The AVA Program{% endblock %}
+
+{% block extra_css %}
+<meta name="csrf" content="{{ csrf_token }}">
+<meta name="import-api" content="{% url 'training:api_import_avatar' %}">
+<meta name="free-roam-url" content="{% url 'training:free_roaming' %}">
+<meta name="xaman-api-key" content="{{ xaman_api_key|default:'' }}">
+<meta name="xaman-signin" content="{% url 'training:api_xaman_signin' %}">
+<meta name="xrpl-nfts" content="{% url 'training:api_xrpl_nfts' %}">
+<link rel="stylesheet" href="{% static 'css/character_import.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="import-wrap">
+  <div class="import-top">
+    <a href="{% url 'training:home' %}" class="import-back orbitron">← HOME</a>
+    <div>
+      <div class="import-kicker orbitron">COMMAND CENTER</div>
+      <h1 class="import-title orbitron">IMPORT AVATAR</h1>
+    </div>
+  </div>
+
+  <p class="import-lead">Add File (GLB or FBX only) or Add NFT via <strong>Xaman</strong> (XRPL). After connect we list your NFTs — Dan’s test NFTs can load here too. Mesh goes into game view; auto-rig is next.</p>
+
+  <div class="import-source-row" role="tablist">
+    <button type="button" class="import-source orbitron is-on" id="btn-source-file" data-source="file">ADD FILE</button>
+    <button type="button" class="import-source orbitron" id="btn-source-nft" data-source="nft">ADD NFT</button>
+  </div>
+
+  <div class="import-panel" id="panel-file">
+    <label class="import-drop orbitron" id="file-drop" for="file-input">
+      <input type="file" id="file-input" accept=".glb,.fbx,model/gltf-binary" hidden>
+      <span class="import-drop-title">DROP FILE OR CLICK TO BROWSE</span>
+      <span class="import-drop-sub">.GLB or .FBX only — other formats rejected</span>
+    </label>
+  </div>
+
+  <div class="import-panel" id="panel-nft" hidden>
+    <button type="button" class="import-wallet orbitron" id="btn-wallet">CONNECT XAMAN</button>
+    <div class="import-wallet-meta orbitron" id="wallet-meta">XAMAN (XRPL) REQUIRED TO LOAD AN NFT AVATAR</div>
+    <div class="xaman-qr" id="xaman-qr" hidden>
+      <img id="xaman-qr-img" alt="Scan with Xaman">
+      <a class="orbitron" id="xaman-open" href="#" target="_blank" rel="noopener">OPEN IN XAMAN</a>
+    </div>
+    <div class="nft-list" id="nft-list" hidden></div>
+    <div class="import-nft-row" id="nft-url-row" hidden>
+      <input type="url" id="nft-url" class="import-url orbitron" placeholder="NFT .glb / .fbx / IPFS URI" autocomplete="off" disabled>
+      <button type="button" class="import-load orbitron" id="btn-nft-load" disabled>LOAD NFT</button>
+    </div>
+  </div>
+
+  <div class="import-stage cyber-glass">
+    <div class="import-stage-hud">
+      <span class="import-stage-label orbitron">GAME VIEW</span>
+      <span class="import-status orbitron" id="import-status">NO MESH — CHOOSE FILE OR NFT</span>
+    </div>
+    <canvas id="import-canvas"></canvas>
+    <div class="import-hint orbitron">Drag to orbit · scroll to zoom · humanoid mesh only</div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="{% static 'js/character_import.js' %}?v=3"></script>
+{% endblock %}

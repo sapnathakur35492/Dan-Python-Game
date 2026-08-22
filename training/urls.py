@@ -15,6 +15,7 @@ urlpatterns = [
     path('character/', views.CharacterTrainingView.as_view(), name='character_training'),
     path('character/create/', views.CharacterCreateView.as_view(), name='character_create'),
     path('character/select/', views.CharacterSelectView.as_view(), name='character_select'),
+    path('character/import/', views.CharacterImportView.as_view(), name='character_import'),
     path('leaderboard/', views.LeaderboardView.as_view(), name='leaderboard'),
     path('arena/', views.ArenaView.as_view(), name='arena'),
     path('arena/play/', views.ArenaPlayView.as_view(), name='arena_play'),
@@ -34,4 +35,8 @@ urlpatterns = [
     path('api/get-avatar/', views.GetAvatarAPI.as_view(), name='api_get_avatar'),
     path('api/update-stats/', views.UpdateStatsAPI.as_view(), name='api_update_stats'),
     path('api/purchase/', views.PurchaseAPI.as_view(), name='api_purchase'),
+    path('api/import-avatar/', views.ImportAvatarAPI.as_view(), name='api_import_avatar'),
+    path('api/xaman/signin/', views.XamanSignInAPI.as_view(), name='api_xaman_signin'),
+    path('api/xaman/payload/<str:uuid>/', views.XamanPayloadAPI.as_view(), name='api_xaman_payload'),
+    path('api/xrpl-nfts/', views.XrplNftsAPI.as_view(), name='api_xrpl_nfts'),
 ]

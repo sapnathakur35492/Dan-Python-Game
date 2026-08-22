@@ -589,7 +589,14 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
     } else if (hasSkin) {
       setStatus((opts.skinnedNoAnimStatus || 'SKINNED AVATAR ONLINE — T-POSE (need walk clips)') + boneBit);
     } else {
-      setStatus('MESH ONLY — NO RIG / ANIMS');
+      setStatus(opts.importMode
+        ? ('IMPORTED MESH IN GAME VIEW — AUTO-RIG NEXT' + boneBit)
+        : 'MESH ONLY — NO RIG / ANIMS');
+    }
+    if (opts.importMode) {
+      window.dispatchEvent(new CustomEvent('ava:import-mesh-ready', {
+        detail: { root: model, scene: scene, url: url, skinned: hasSkin, bones: rigInfo.bones }
+      }));
     }
   }
 
@@ -645,9 +652,10 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
       if (!url) return;
       opts = opts || {};
       placeholder.visible = true;
-      // Always gate NFT swaps through requireSkin so game set rig stays authoritative
+      var requireSkin = opts.requireSkin !== undefined ? !!opts.requireSkin : !opts.importMode;
       loadCharacter(url, {
-        requireSkin: true,
+        requireSkin: requireSkin,
+        importMode: !!opts.importMode,
         status: opts.status || (isFbxUrl(url) ? 'LOADING ACCURIG FBX… (large file — wait)' : 'CHECKING NFT / AVATAR RIG…'),
         readyStatus: opts.readyStatus || 'SKINNED AVATAR ONLINE — GAME ANIMS IF PRESENT',
         skinnedNoAnimStatus: opts.skinnedNoAnimStatus || (isFbxUrl(url)
@@ -753,11 +761,27 @@ import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
     });
   });
 
-  // Deep-link: /story/free-roaming/?avatar=rigtest
+  // Deep-link: /story/free-roaming/?import=1 (Home → Import Avatar) or ?avatar=rigtest
   try {
     var qs = new URLSearchParams(window.location.search || '');
     var avatarQ = (qs.get('avatar') || '').toLowerCase();
-    if (avatarQ === 'xsquad' || avatarQ === 'unityxsquad') {
+    var importQ = qs.get('import');
+    var IMPORT_URL = (document.querySelector('meta[name=roam-import]') || {}).content || '';
+    function loadImportedAvatar(url) {
+      if (!url) return;
+      var input = document.getElementById('roam-nft-url');
+      if (input) input.value = url;
+      window.AVAFreeRoam.setCharacterUrl(url, {
+        importMode: true,
+        requireSkin: false,
+        status: 'PULLING IMPORTED AVATAR INTO GAME VIEW…',
+        readyStatus: 'IMPORTED AVATAR IN GAME — AUTO-RIG NEXT',
+        skinnedNoAnimStatus: 'IMPORTED AVATAR IN GAME — AUTO-RIG NEXT'
+      });
+    }
+    if (importQ && IMPORT_URL) {
+      setTimeout(function () { loadImportedAvatar(IMPORT_URL); }, 900);
+    } else if (avatarQ === 'xsquad' || avatarQ === 'unityxsquad') {
       setTimeout(function () {
         var input = document.getElementById('roam-nft-url');
         if (input) input.value = XSQUAD_RIG_URL;

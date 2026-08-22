@@ -2,6 +2,7 @@
 Django settings for AVA Training App (static UI only).
 """
 import os
+import json
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -43,6 +44,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.debug',
                 'django.template.context_processors.request',
+                'django.template.context_processors.csrf',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
@@ -67,6 +69,12 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+# Import Avatar: Unity/AccuRig FBX can be ~96MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 160 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 32 * 1024 * 1024
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -96,6 +104,19 @@ FREE_ROAM_LOCOMOTION_MODEL = '/static/models/animations/rpg_unarmed.glb'
 
 # NFT / wallet hook — client can inject IPFS/NFT GLB URLs into free roam later
 NFT_MODEL_ALLOWED_HOSTS = ['ipfs.io', 'nftstorage.link', 'gateway.pinata.cloud', 'cloudflare-ipfs.com']
+
+# ===== XAMAN (XRPL) WALLET — Import Avatar NFTs =====
+# Public API key is safe in the browser (PKCE). Secret stays server-side for SignIn QR.
+XAMAN_API_KEY = os.environ.get('XAMAN_API_KEY', os.environ.get('XUMM_API_KEY', ''))
+XAMAN_API_SECRET = os.environ.get('XAMAN_API_SECRET', os.environ.get('XUMM_API_SECRET', ''))
+XRPL_JSON_RPC = os.environ.get('XRPL_JSON_RPC', 'https://xrplcluster.com')
+# Optional Dan test NFTs: JSON list of {id, name, model_url}
+try:
+    XAMAN_TEST_NFTS = json.loads(os.environ.get('XAMAN_TEST_NFTS', '[]'))
+    if not isinstance(XAMAN_TEST_NFTS, list):
+        XAMAN_TEST_NFTS = []
+except Exception:
+    XAMAN_TEST_NFTS = []
 
 # ===== AVATURN CONFIGURATION (legacy — free character replaces scan for now) =====
 AVATURN_API_KEY = os.environ.get('AVATURN_API_KEY', '')

@@ -7,6 +7,8 @@
 <meta name="roam-visual-avatar" content="{{ roam_visual_avatar_url|default:'' }}">
 <meta name="roam-environment" content="{{ roam_environment_url|default:'' }}">
 <meta name="roam-procedural" content="{% if roam_procedural %}1{% else %}0{% endif %}">
+<meta name="roam-import" content="{{ roam_import_url|default:'' }}">
+<meta name="roam-import-source" content="{{ roam_import_source|default:'' }}">
 <meta name="hallway-tex" content="{% static 'img/hallway_bg.png' %}">
 <link rel="stylesheet" href="{% static 'css/free_roaming.css' %}?v=10">
 {% endblock %}
@@ -54,5 +56,5 @@
   }
 }
 </script>
-<script type="module" src="{% static 'js/free_roaming.js' %}?v=17"></script>
+<script type="module" src="{% static 'js/free_roaming.js' %}?v=18"></script>
 {% endblock %}

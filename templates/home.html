@@ -91,6 +91,18 @@
       <div class="module-action orbitron">ENTER →</div>
     </a>
 
+    <!-- Import Avatar — file (GLB/FBX) or NFT (wallet). Auto-rig slot in game view. -->
+    <a href="{% url 'training:character_import' %}" class="module-card cyber-glass">
+      <div class="module-icon">
+        <img src="{% static 'img/Attack logo PNG image.png' %}" alt="Import Avatar">
+      </div>
+      <div class="module-info">
+        <h3 class="orbitron">IMPORT AVATAR</h3>
+        <p>Add a GLB/FBX file or connect a wallet to pull in an NFT humanoid.</p>
+      </div>
+      <div class="module-action orbitron">IMPORT →</div>
+    </a>
+
     <!-- Leaderboard Module -->
     <a href="{% url 'training:leaderboard' %}" class="module-card cyber-glass">
       <div class="module-icon">
@@ -339,8 +351,9 @@
 }
 
 .module-card:nth-child(2)::before { background: var(--magenta); }
-.module-card:nth-child(3)::before { background: #ff8c00; }
-.module-card:nth-child(4)::before { background: #fff; }
+.module-card:nth-child(3)::before { background: #00ff9d; }
+.module-card:nth-child(4)::before { background: #ff8c00; }
+.module-card:nth-child(5)::before { background: #fff; }
 
 .module-card:hover {
   transform: translateY(-8px);
@@ -355,11 +368,16 @@
 }
 
 .module-card:nth-child(3):hover {
+  border-color: rgba(0, 255, 157, 0.35);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(0, 255, 157, 0.06);
+}
+
+.module-card:nth-child(4):hover {
   border-color: rgba(255, 140, 0, 0.3);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 140, 0, 0.05);
 }
 
-.module-card:nth-child(4):hover {
+.module-card:nth-child(5):hover {
   border-color: rgba(255, 255, 255, 0.3);
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
 }
@@ -424,8 +442,9 @@
 }
 
 .module-card:nth-child(2) .module-action { color: var(--magenta); }
-.module-card:nth-child(3) .module-action { color: #ff8c00; }
-.module-card:nth-child(4) .module-action { color: #fff; }
+.module-card:nth-child(3) .module-action { color: #00ff9d; }
+.module-card:nth-child(4) .module-action { color: #ff8c00; }
+.module-card:nth-child(5) .module-action { color: #fff; }
 
 .module-card:hover .module-action {
   opacity: 1;

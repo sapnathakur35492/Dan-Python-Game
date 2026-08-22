@@ -8,7 +8,10 @@ from .forms import UserRegisterForm, UserLoginForm
 from .models import RobotProfile, ArenaSector
 
 from django.http import JsonResponse
+from django.urls import reverse
+from pathlib import Path
 import json
+import re
 import urllib.request
 import urllib.error
 from django.views.decorators.csrf import csrf_exempt
@@ -147,6 +150,19 @@ class CharacterCreateView(LoginRequiredMixin, TemplateView):
         context['is_initialized'] = profile.is_initialized
         return context
 
+class CharacterImportView(LoginRequiredMixin, TemplateView):
+    """Home → Import Avatar: local GLB/FBX or Xaman NFT into game view. Auto-rig is a later hook."""
+    template_name = 'character_import.html'
+    login_url = 'training:login'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        from django.conf import settings
+        context['xaman_api_key'] = getattr(settings, 'XAMAN_API_KEY', '') or ''
+        context['xaman_can_qr'] = bool(getattr(settings, 'XAMAN_API_SECRET', ''))
+        return context
+
+
 class CharacterSelectView(LoginRequiredMixin, TemplateView):
     template_name = 'character_select.html'
     login_url = 'training:login'
@@ -254,6 +270,11 @@ class FreeRoamingView(LoginRequiredMixin, TemplateView):
         context['roam_visual_avatar_url'] = avatar
         context['roam_environment_url'] = getattr(settings, 'FREE_ROAM_ENVIRONMENT', '') or ''
         context['roam_procedural'] = getattr(settings, 'FREE_ROAM_USE_PROCEDURAL_SHIP', True)
+        imported = {}
+        if isinstance(profile.appearance_data, dict):
+            imported = profile.appearance_data.get('imported_avatar') or {}
+        context['roam_import_url'] = (imported.get('url') or '').strip()
+        context['roam_import_source'] = (imported.get('source') or '').strip()
         return context
 
 # API VIEWS
@@ -448,3 +469,303 @@ class PurchaseAPI(LoginRequiredMixin, View):
                 return JsonResponse({'status': 'error', 'message': 'Insufficient tokens'}, status=400)
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+IMPORT_EXT = {'.glb', '.fbx'}
+IMPORT_MAX_BYTES = 150 * 1024 * 1024
+
+
+def _save_imported_avatar(profile, url, source, wallet='', filename=''):
+    data = profile.appearance_data if isinstance(profile.appearance_data, dict) else {}
+    data['imported_avatar'] = {
+        'url': url,
+        'source': source,
+        'wallet': wallet or '',
+        'filename': filename or '',
+    }
+    profile.appearance_data = data
+    profile.save(update_fields=['appearance_data'])
+
+
+def _nft_url_ok(url):
+    u = (url or '').strip()
+    if not u:
+        return False
+    low = u.lower()
+    if not (low.startswith('http://') or low.startswith('https://') or low.startswith('ipfs://') or '/ipfs/' in low):
+        return False
+    if re.search(r'\.(glb|fbx)($|\?)', low):
+        return True
+    return 'ipfs' in low
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class ImportAvatarAPI(LoginRequiredMixin, View):
+    """Home → Import Avatar: store GLB/FBX file or NFT URL, then Free Roam loads it as game view."""
+    login_url = 'training:login'
+
+    def post(self, request):
+        from django.conf import settings
+        profile = request.user.profile
+        wallet = (request.POST.get('wallet') or '').strip()[:200]
+        source = (request.POST.get('source') or '').strip().lower()
+        nft_url = (request.POST.get('nft_url') or '').strip()
+        upload = request.FILES.get('file')
+
+        try:
+            if upload:
+                ext = Path(upload.name or '').suffix.lower()
+                if ext not in IMPORT_EXT:
+                    return JsonResponse({'status': 'error', 'message': 'GLB or FBX only'}, status=400)
+                if upload.size and upload.size > IMPORT_MAX_BYTES:
+                    return JsonResponse({'status': 'error', 'message': 'File too large (max 150MB)'}, status=400)
+                dest_dir = Path(settings.MEDIA_ROOT) / 'imports' / str(request.user.id)
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                safe = re.sub(r'[^A-Za-z0-9._-]', '_', Path(upload.name).name)[:80] or ('avatar' + ext)
+                if not safe.lower().endswith(ext):
+                    safe = safe + ext
+                dest = dest_dir / safe
+                with dest.open('wb') as out:
+                    for chunk in upload.chunks():
+                        out.write(chunk)
+                url = f"{settings.MEDIA_URL}imports/{request.user.id}/{safe}"
+                _save_imported_avatar(profile, url, 'file', wallet, safe)
+            elif nft_url:
+                if not _xrpl_address_ok(wallet):
+                    return JsonResponse({'status': 'error', 'message': 'Connect Xaman (XRPL) wallet first'}, status=400)
+                if not _nft_url_ok(nft_url):
+                    return JsonResponse({'status': 'error', 'message': 'NFT must be a GLB or FBX URL'}, status=400)
+                _save_imported_avatar(profile, nft_url, 'nft', wallet, Path(nft_url.split('?')[0]).name)
+                url = nft_url
+            else:
+                return JsonResponse({'status': 'error', 'message': 'Add a GLB/FBX file or an NFT URL'}, status=400)
+
+            game = reverse('training:free_roaming') + '?import=1'
+            return JsonResponse({'status': 'success', 'url': url, 'game_url': game})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
+XRPL_ADDR_RE = re.compile(r'^r[1-9A-HJ-NP-Za-km-z]{24,34}$')
+
+
+def _xrpl_address_ok(addr):
+    return bool(XRPL_ADDR_RE.match((addr or '').strip()))
+
+
+def _hex_uri_to_text(value):
+    raw = (value or '').strip()
+    if not raw:
+        return ''
+    if raw.startswith('http') or raw.startswith('ipfs'):
+        return raw
+    try:
+        blob = bytes.fromhex(raw[2:] if raw.lower().startswith('0x') else raw)
+        return blob.decode('utf-8', 'replace').strip('\x00')
+    except Exception:
+        return raw
+
+
+def _ipfs_to_http(uri):
+    u = (uri or '').strip()
+    if u.startswith('ipfs://'):
+        path = u[7:]
+        if path.startswith('ipfs/'):
+            path = path[5:]
+        return 'https://ipfs.io/ipfs/' + path
+    return u
+
+
+def _looks_3d(url):
+    low = (url or '').lower()
+    return bool(re.search(r'\.(glb|gltf|fbx)($|\?)', low))
+
+
+def _xrpl_rpc(method, params):
+    from django.conf import settings
+    rpc = getattr(settings, 'XRPL_JSON_RPC', 'https://xrplcluster.com')
+    payload = json.dumps({'method': method, 'params': [params]}).encode()
+    req = urllib.request.Request(
+        rpc,
+        data=payload,
+        headers={'Content-Type': 'application/json', 'User-Agent': 'AVA-Import/1.0'},
+        method='POST',
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode('utf-8', 'replace'))
+
+
+def _fetch_json(url):
+    req = urllib.request.Request(url, headers={'User-Agent': 'AVA-Import/1.0', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.loads(resp.read().decode('utf-8', 'replace'))
+
+
+def _model_url_from_metadata(meta):
+    if not isinstance(meta, dict):
+        return ''
+    for key in ('animation_url', 'animationUrl', 'model', 'model_url', 'glb', 'fbx'):
+        val = meta.get(key) or ''
+        if isinstance(val, str) and _looks_3d(val):
+            return _ipfs_to_http(val)
+    files = meta.get('files') or meta.get('assets') or []
+    if isinstance(files, list):
+        for item in files:
+            if isinstance(item, str) and _looks_3d(item):
+                return _ipfs_to_http(item)
+            if isinstance(item, dict):
+                u = item.get('uri') or item.get('url') or item.get('src') or ''
+                if _looks_3d(u):
+                    return _ipfs_to_http(u)
+    return ''
+
+
+def _xaman_headers():
+    from django.conf import settings
+    key = getattr(settings, 'XAMAN_API_KEY', '') or ''
+    secret = getattr(settings, 'XAMAN_API_SECRET', '') or ''
+    return {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-API-Key': key,
+        'X-API-Secret': secret,
+    }
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class XamanSignInAPI(LoginRequiredMixin, View):
+    """Create a Xaman SignIn payload (QR / deeplink). Needs API key + secret."""
+    login_url = 'training:login'
+
+    def post(self, request):
+        from django.conf import settings
+        key = getattr(settings, 'XAMAN_API_KEY', '') or ''
+        secret = getattr(settings, 'XAMAN_API_SECRET', '') or ''
+        if not key or not secret:
+            return JsonResponse({
+                'status': 'error',
+                'code': 'no_xaman_secret',
+                'message': 'Xaman SignIn QR needs XAMAN_API_KEY and XAMAN_API_SECRET',
+                'has_api_key': bool(key),
+            }, status=501)
+        body = json.dumps({
+            'txjson': {'TransactionType': 'SignIn'},
+            'options': {'expire': 5},
+        }).encode()
+        req = urllib.request.Request(
+            'https://xumm.app/api/v1/platform/payload',
+            data=body,
+            headers=_xaman_headers(),
+            method='POST',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode('utf-8', 'replace'))
+        except urllib.error.HTTPError as e:
+            return JsonResponse({'status': 'error', 'message': e.read().decode('utf-8', 'replace')[:300]}, status=400)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        refs = data.get('refs') or {}
+        nxt = data.get('next') or {}
+        return JsonResponse({
+            'status': 'success',
+            'uuid': data.get('uuid') or '',
+            'qr_png': refs.get('qr_png') or '',
+            'deeplink': nxt.get('always') or '',
+        })
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class XamanPayloadAPI(LoginRequiredMixin, View):
+    """Poll Xaman payload until the user signs in the Xaman app."""
+    login_url = 'training:login'
+
+    def get(self, request, uuid):
+        from django.conf import settings
+        if not getattr(settings, 'XAMAN_API_SECRET', ''):
+            return JsonResponse({'status': 'error', 'message': 'Xaman secret not configured'}, status=501)
+        uid = re.sub(r'[^a-zA-Z0-9-]', '', uuid or '')
+        if not uid:
+            return JsonResponse({'status': 'error', 'message': 'Invalid payload'}, status=400)
+        req = urllib.request.Request(
+            f'https://xumm.app/api/v1/platform/payload/{uid}',
+            headers=_xaman_headers(),
+            method='GET',
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode('utf-8', 'replace'))
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        meta = data.get('meta') or {}
+        response = data.get('response') or {}
+        account = (response.get('account') or '').strip()
+        return JsonResponse({
+            'status': 'success',
+            'signed': bool(meta.get('signed')),
+            'cancelled': bool(meta.get('cancelled') or meta.get('expired')),
+            'account': account,
+        })
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class XrplNftsAPI(LoginRequiredMixin, View):
+    """List XRPL NFTs for a Xaman r-address, plus optional Dan test NFTs."""
+    login_url = 'training:login'
+
+    def get(self, request):
+        from django.conf import settings
+        account = (request.GET.get('account') or '').strip()
+        if not _xrpl_address_ok(account):
+            return JsonResponse({'status': 'error', 'message': 'Valid XRPL r-address required'}, status=400)
+        nfts = []
+        rpc_error = ''
+        rows = []
+        try:
+            result = _xrpl_rpc('account_nfts', {'account': account, 'ledger_index': 'validated'})
+            rows = ((result.get('result') or {}).get('account_nfts') or [])
+            if (result.get('result') or {}).get('error'):
+                rpc_error = (result.get('result') or {}).get('error_message') or (result.get('result') or {}).get('error') or ''
+                rows = []
+        except Exception as e:
+            rpc_error = str(e)
+        for row in rows:
+            uri_text = _hex_uri_to_text(row.get('URI') or row.get('uri') or '')
+            http_uri = _ipfs_to_http(uri_text)
+            model_url = http_uri if _looks_3d(http_uri) else ''
+            if not model_url and http_uri.startswith('http'):
+                try:
+                    meta = _fetch_json(http_uri)
+                    model_url = _model_url_from_metadata(meta)
+                    name = (meta.get('name') if isinstance(meta, dict) else '') or ''
+                except Exception:
+                    name = ''
+            else:
+                name = ''
+            nfts.append({
+                'id': row.get('NFTokenID') or row.get('nft_id') or '',
+                'issuer': row.get('Issuer') or '',
+                'uri': uri_text,
+                'model_url': model_url,
+                'name': name or (row.get('NFTokenID') or '')[:10],
+                'test': False,
+            })
+        tests = []
+        for item in getattr(settings, 'XAMAN_TEST_NFTS', []) or []:
+            if not isinstance(item, dict):
+                continue
+            tests.append({
+                'id': item.get('id') or item.get('NFTokenID') or '',
+                'issuer': item.get('issuer') or '',
+                'uri': item.get('uri') or '',
+                'model_url': item.get('model_url') or item.get('url') or '',
+                'name': item.get('name') or 'TEST NFT',
+                'test': True,
+            })
+        return JsonResponse({
+            'status': 'success',
+            'account': account,
+            'nfts': tests + nfts,
+            'count': len(tests) + len(nfts),
+            'rpc_error': rpc_error,
+        })

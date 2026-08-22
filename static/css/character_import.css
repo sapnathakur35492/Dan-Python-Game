@@ -1,0 +1,249 @@
+.import-wrap {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.import-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.import-back {
+  color: #00f3ff;
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  margin-top: 10px;
+  opacity: 0.8;
+}
+.import-back:hover { opacity: 1; }
+
+.import-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: #00f3ff;
+  margin-bottom: 6px;
+}
+
+.import-title {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.import-lead {
+  color: #8f9ba8;
+  font-family: Inter, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 720px;
+}
+
+.import-source-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.import-source {
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  background: rgba(10, 15, 25, 0.7);
+  color: #c8d0dd;
+  padding: 16px 12px;
+  border-radius: 14px;
+  letter-spacing: 2px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.import-source.is-on {
+  border-color: #00f3ff;
+  color: #00f3ff;
+  box-shadow: 0 0 18px rgba(0, 243, 255, 0.18);
+}
+
+.import-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  border: 1px dashed rgba(0, 243, 255, 0.35);
+  border-radius: 16px;
+  background: rgba(0, 243, 255, 0.04);
+  cursor: pointer;
+  text-align: center;
+  padding: 20px;
+}
+.import-drop.is-drag {
+  border-color: #00f3ff;
+  background: rgba(0, 243, 255, 0.1);
+}
+.import-drop-title { color: #fff; font-size: 0.85rem; letter-spacing: 2px; }
+.import-drop-sub { color: #8f9ba8; font-size: 0.7rem; letter-spacing: 1px; }
+
+.import-wallet {
+  width: 100%;
+  border: 1px solid rgba(188, 19, 254, 0.45);
+  background: rgba(188, 19, 254, 0.1);
+  color: #e9c8ff;
+  padding: 16px;
+  border-radius: 14px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.import-wallet.is-on {
+  border-color: #00ff9d;
+  color: #00ff9d;
+  background: rgba(0, 255, 157, 0.08);
+}
+
+.import-wallet-meta {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  color: #8f9ba8;
+}
+
+.import-nft-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.import-url {
+  flex: 1;
+  min-width: 220px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+}
+
+.import-load {
+  border: 1px solid #00f3ff;
+  background: transparent;
+  color: #00f3ff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+.import-load:disabled,
+.import-url:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.xaman-qr {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.xaman-qr img {
+  width: 180px;
+  height: 180px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+}
+.xaman-qr a {
+  color: #00f3ff;
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+}
+
+.nft-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 8px;
+}
+.nft-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(0, 243, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: #e2e8f0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: Orbitron, sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 1px;
+}
+.nft-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.nft-item strong { color: #00f3ff; }
+
+.import-stage {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 420px;
+  background: rgba(10, 15, 25, 0.7);
+  border: 1px solid rgba(0, 243, 255, 0.15);
+}
+
+.import-stage-hud {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+.import-stage-label {
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: #00f3ff;
+}
+.import-status {
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  color: #c8d0dd;
+  text-align: right;
+}
+
+#import-canvas {
+  width: 100%;
+  height: 460px;
+  display: block;
+}
+
+.import-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 1.5px;
+  color: rgba(200, 208, 221, 0.55);
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .import-title { font-size: 1.45rem; }
+  #import-canvas { height: 340px; }
+}
